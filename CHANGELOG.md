@@ -2,6 +2,14 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/).
 
+## [0.2.0] - 2026-10-31
+
+### Añadido
+
+- Rutas de clientes (R30): búsqueda, alta, ficha, edición, documentos con archivo y paso a Registrado; se consultan con `solicitud.ver` y se mantienen con `solicitud.crear` o `solicitud.editar`.
+- Archivos de documentos y fotos de la unidad (R31) con `param.operacion.ver` y `param.operacion.editar`.
+- La asignación acepta el conductor auxiliar (R28).
+
 ## [0.1.0] - 2026-10-30
 
 ### Añadido
