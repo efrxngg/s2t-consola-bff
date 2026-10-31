@@ -8,3 +8,4 @@ BFF (Bun + Hono) de s2t-consola-web. El PRD está en `docs/prd-mvp.md`.
 - No compartir código con la API ni con la web.
 - Tras cambiar rutas: `bun run contract` y `bun test`.
 - Commits con Conventional Commits; versión en `package.json` y etiqueta `vX.Y.Z`.
+- El PRD v1.1 agrega R27–R31 a partir de los formatos de la empresa (originales en `s2t-consola-web/docs/formatos/`).
