@@ -1,0 +1,13 @@
+# Changelog
+
+Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/).
+
+## [0.1.0] - 2026-10-30
+
+### Añadido
+
+- Seguridad simulada: usuario y rol en `X-User` y `X-Role`, confirmados con la API en cada llamada.
+- Control de acceso por permiso en cada ruta (R17) y alcance propio del tablero y los expedientes para roles sin `tablero.ver_todo` (R01).
+- Vista del expediente con las acciones permitidas al rol y aviso de separación de funciones (R12).
+- Reenvío a s2t-transporte-api de JSON, multipart y descargas.
+- Contrato `contract/openapi.yaml` con los permisos de cada operación.
