@@ -9,3 +9,4 @@ BFF (Bun + Hono) de s2t-consola-web. El PRD está en `docs/prd-mvp.md`.
 - Tras cambiar rutas: `bun run contract` y `bun test`.
 - Commits con Conventional Commits; versión en `package.json` y etiqueta `vX.Y.Z`.
 - El PRD v1.1 agrega R27–R31 a partir de los formatos de la empresa (originales en `s2t-consola-web/docs/formatos/`).
+- No incluir la línea `Co-Authored-By` de Claude ni ninguna otra atribución en commits ni PR: los mensajes llevan solo el Conventional Commit.
