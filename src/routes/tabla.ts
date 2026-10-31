@@ -1,0 +1,119 @@
+// Cada ruta de la consola con el permiso que exige y la ruta de la API a la que se reenvía.
+// Es la fuente de verdad del control de acceso por pantalla y acción (R17) y del contrato del BFF.
+
+export type Metodo = "get" | "post" | "put";
+
+export type RutaBff = {
+  metodo: Metodo;
+  ruta: string;
+  resumen: string;
+  /** Basta con uno. Vacío = cualquier usuario que entró. */
+  permisos: string[];
+  /** La ruta es de un expediente: un rol sin tablero.ver_todo solo accede a los que creó. */
+  alcanceExpediente?: boolean;
+};
+
+const r = (metodo: Metodo, ruta: string, resumen: string, permisos: string[], alcanceExpediente = false): RutaBff => ({
+  metodo,
+  ruta,
+  resumen,
+  permisos,
+  alcanceExpediente,
+});
+
+const VER_OPERACION = ["param.operacion.ver"];
+const EDITAR_OPERACION = ["param.operacion.editar"];
+
+/** Rutas que se reenvían sin cambios a la API. Las que arman vistas están en vistas.ts. */
+export const RUTAS_REENVIADAS: RutaBff[] = [
+  // Solicitud
+  r("get", "/clientes", "Buscar clientes", ["solicitud.crear", "solicitud.editar"]),
+  r("post", "/expedientes", "Registrar solicitud", ["solicitud.crear"]),
+  r("put", "/expedientes/:id/solicitud", "Editar solicitud", ["solicitud.editar"], true),
+  r("post", "/expedientes/:id/adjuntos", "Adjuntar respaldo PDF o .eml", ["solicitud.crear", "solicitud.editar"], true),
+  r("get", "/expedientes/:id/adjuntos/:adjuntoId", "Descargar adjunto", ["solicitud.ver"], true),
+  // Cotización
+  r("post", "/expedientes/:id/cotizacion/calculo", "Calcular cotización", ["cotizacion.crear"], true),
+  r("put", "/expedientes/:id/cotizacion", "Guardar cotización", ["cotizacion.crear"], true),
+  r("post", "/expedientes/:id/cotizacion/valor-manual", "Aprobar valor manual", ["param.tarifas.editar"], true),
+  r("post", "/expedientes/:id/cotizacion/envio", "Enviar cotización", ["cotizacion.enviar"], true),
+  r("post", "/expedientes/:id/cotizacion/aceptacion", "Registrar aceptación", ["cotizacion.enviar"], true),
+  // Verificación y aprobación
+  r("get", "/expedientes/:id/verificacion", "Verificar transportista", ["transportista.ver"], true),
+  r("put", "/expedientes/:id/asignacion", "Elegir unidad y chofer", ["transportista.verificar"], true),
+  r("post", "/expedientes/:id/aprobacion", "Aprobar solicitud", ["solicitud.aprobar"], true),
+  r("post", "/expedientes/:id/rechazo", "Rechazar solicitud", ["solicitud.aprobar"], true),
+  // Rutas, tarifas e IVA
+  r("get", "/rutas", "Rutas autorizadas", ["param.rutas.ver", "cotizacion.crear"]),
+  r("post", "/rutas", "Crear ruta", ["param.rutas.editar"]),
+  r("put", "/rutas/:id", "Editar ruta", ["param.rutas.editar"]),
+  r("post", "/rutas/:id/estado", "Activar o desactivar ruta", ["param.rutas.editar"]),
+  r("get", "/tarifas", "Tarifas por ruta y tipo", ["param.tarifas.ver"]),
+  r("put", "/tarifas", "Cambiar tarifa", ["param.tarifas.editar"]),
+  r("get", "/tarifas/:id/historial", "Historial de tarifa", ["param.tarifas.ver"]),
+  r("get", "/impuestos", "IVA por servicio", ["param.tarifas.ver"]),
+  r("put", "/impuestos/:servicio", "Cambiar IVA", ["param.tarifas.editar"]),
+  // Catálogos
+  r("get", "/clases-carga", "Clases de carga", []),
+  r("get", "/licencias", "Categorías de licencia", []),
+  // Flota
+  r("get", "/tipos-vehiculo", "Tipos de vehículo", [...VER_OPERACION, "cotizacion.crear"]),
+  r("post", "/tipos-vehiculo", "Crear tipo de vehículo", EDITAR_OPERACION),
+  r("put", "/tipos-vehiculo/:id", "Editar tipo de vehículo", EDITAR_OPERACION),
+  r("get", "/transportistas", "Transportistas", VER_OPERACION),
+  r("post", "/transportistas", "Crear transportista", EDITAR_OPERACION),
+  r("put", "/transportistas/:id", "Editar transportista", EDITAR_OPERACION),
+  r("post", "/transportistas/:id/calificacion", "Calificar tercero", EDITAR_OPERACION),
+  r("get", "/transportistas/:id/documentos", "Documentos del transportista", VER_OPERACION),
+  r("get", "/unidades", "Unidades", VER_OPERACION),
+  r("post", "/unidades", "Crear unidad", EDITAR_OPERACION),
+  r("put", "/unidades/:id", "Editar unidad", EDITAR_OPERACION),
+  r("get", "/unidades/:id/documentos", "Documentos de la unidad", VER_OPERACION),
+  r("get", "/choferes", "Choferes", VER_OPERACION),
+  r("post", "/choferes", "Crear chofer", EDITAR_OPERACION),
+  r("put", "/choferes/:id", "Editar chofer", EDITAR_OPERACION),
+  r("get", "/choferes/:id/documentos", "Documentos del chofer", VER_OPERACION),
+  r("get", "/tipos-documento", "Tipos de documento", VER_OPERACION),
+  r("post", "/tipos-documento", "Crear tipo de documento", EDITAR_OPERACION),
+  r("put", "/tipos-documento/:id", "Editar tipo de documento", EDITAR_OPERACION),
+  r("put", "/documentos", "Registrar documento", EDITAR_OPERACION),
+  r("get", "/documentos/por-vencer", "Documentos por vencer", VER_OPERACION),
+  r("get", "/reglas-chofer", "Reglas de calificación", VER_OPERACION),
+  r("post", "/reglas-chofer", "Crear regla", EDITAR_OPERACION),
+  r("put", "/reglas-chofer/:id", "Editar regla", EDITAR_OPERACION),
+  ...["tipos-vehiculo", "transportistas", "unidades", "choferes", "tipos-documento", "reglas-chofer"].map((s) =>
+    r("post", `/${s}/:id/estado`, "Activar o desactivar", EDITAR_OPERACION),
+  ),
+  // Usuarios, roles y permisos
+  r("get", "/accesos/usuarios", "Usuarios", ["seguridad.usuarios", "seguridad.roles"]),
+  r("post", "/accesos/usuarios", "Crear usuario", ["seguridad.usuarios"]),
+  r("put", "/accesos/usuarios/:id", "Editar usuario", ["seguridad.usuarios"]),
+  r("post", "/accesos/usuarios/:id/estado", "Activar o desactivar usuario", ["seguridad.usuarios"]),
+  r("put", "/accesos/usuarios/:id/roles", "Asignar roles", ["seguridad.usuarios"]),
+  r("get", "/accesos/roles", "Roles", ["seguridad.usuarios", "seguridad.roles"]),
+  r("post", "/accesos/roles", "Crear rol", ["seguridad.roles"]),
+  r("put", "/accesos/roles/:id", "Editar rol", ["seguridad.roles"]),
+  r("get", "/accesos/permisos", "Catálogo de permisos", ["seguridad.usuarios", "seguridad.roles"]),
+  r("get", "/auditoria", "Auditoría", ["seguridad.roles"]),
+];
+
+/** Rutas con lógica propia del BFF (vistas armadas). Se listan para el contrato. */
+export const RUTAS_DE_VISTA: RutaBff[] = [
+  r("get", "/sesion", "Usuario, rol y permisos de quien entró", []),
+  r("post", "/ingreso", "Registrar el ingreso con el usuario y rol elegidos", []),
+  r("get", "/tablero", "Tablero; un rol sin tablero.ver_todo ve solo lo suyo", [
+    "tablero.ver_propio",
+    "tablero.ver_todo",
+  ]),
+  r("get", "/expedientes/:id", "Expediente con las acciones que el rol puede hacer", ["solicitud.ver"], true),
+  r("get", "/expedientes/numero/:numero", "Buscar expediente por número", ["solicitud.ver"]),
+];
+
+export const RUTAS_PUBLICAS = [
+  { metodo: "get" as const, ruta: "/salud", resumen: "Estado del BFF" },
+  {
+    metodo: "get" as const,
+    ruta: "/ingreso/usuarios",
+    resumen: "Usuarios activos con sus roles para el selector de ingreso",
+  },
+];
