@@ -128,6 +128,20 @@ describe("R17 · control de acceso en cada acción", () => {
   });
 });
 
+describe("R30 y R31 · clientes, archivos y fotos", () => {
+  test("Comercial registra clientes; Operaciones solo los consulta", async () => {
+    expect((await pedir("/clientes", 2, "COMERCIAL", { method: "POST", body: "{}" })).status).toBe(200);
+    expect((await pedir("/clientes", 3, "OPERACIONES", { method: "POST", body: "{}" })).status).toBe(403);
+    expect((await pedir("/clientes/1", 3, "OPERACIONES")).status).toBe(200);
+  });
+
+  test("subir archivos de la flota exige param.operacion.editar", async () => {
+    const form = new FormData();
+    form.append("archivo", new File(["x"], "foto.jpg", { type: "image/jpeg" }));
+    expect((await pedir("/unidades/1/fotos", 2, "COMERCIAL", { method: "POST", body: form })).status).toBe(403);
+  });
+});
+
 describe("R01 · alcance del tablero y de los expedientes", () => {
   test("un comercial ve solo sus solicitudes", async () => {
     const r = await pedir("/tablero?q=manta", 2, "COMERCIAL");

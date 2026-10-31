@@ -23,11 +23,20 @@ const r = (metodo: Metodo, ruta: string, resumen: string, permisos: string[], al
 
 const VER_OPERACION = ["param.operacion.ver"];
 const EDITAR_OPERACION = ["param.operacion.editar"];
+const MANTENER_CLIENTE = ["solicitud.crear", "solicitud.editar"];
 
 /** Rutas que se reenvían sin cambios a la API. Las que arman vistas están en vistas.ts. */
 export const RUTAS_REENVIADAS: RutaBff[] = [
   // Solicitud
-  r("get", "/clientes", "Buscar clientes", ["solicitud.crear", "solicitud.editar"]),
+  // Clientes (R30): se mantienen con los permisos de la solicitud
+  r("get", "/clientes", "Buscar clientes", ["solicitud.ver", "solicitud.crear"]),
+  r("post", "/clientes", "Registrar cliente como prospecto", ["solicitud.crear"]),
+  r("get", "/clientes/:id", "Ficha del cliente", ["solicitud.ver"]),
+  r("put", "/clientes/:id", "Editar cliente", MANTENER_CLIENTE),
+  r("put", "/clientes/:id/documentos", "Registrar documento del cliente", MANTENER_CLIENTE),
+  r("post", "/clientes/:id/documentos/:tipoDocumentoId/archivo", "Subir archivo del documento", MANTENER_CLIENTE),
+  r("get", "/clientes/:id/documentos/:tipoDocumentoId/archivo", "Descargar archivo del documento", ["solicitud.ver"]),
+  r("post", "/clientes/:id/registro", "Pasar el cliente a Registrado", MANTENER_CLIENTE),
   r("post", "/expedientes", "Registrar solicitud", ["solicitud.crear"]),
   r("put", "/expedientes/:id/solicitud", "Editar solicitud", ["solicitud.editar"], true),
   r("post", "/expedientes/:id/adjuntos", "Adjuntar respaldo PDF o .eml", ["solicitud.crear", "solicitud.editar"], true),
@@ -77,6 +86,11 @@ export const RUTAS_REENVIADAS: RutaBff[] = [
   r("post", "/tipos-documento", "Crear tipo de documento", EDITAR_OPERACION),
   r("put", "/tipos-documento/:id", "Editar tipo de documento", EDITAR_OPERACION),
   r("put", "/documentos", "Registrar documento", EDITAR_OPERACION),
+  r("post", "/documentos/:id/archivo", "Subir archivo del documento", EDITAR_OPERACION),
+  r("get", "/documentos/:id/archivo", "Descargar archivo del documento", VER_OPERACION),
+  r("get", "/unidades/:id/fotos", "Fotos de la unidad", VER_OPERACION),
+  r("post", "/unidades/:id/fotos", "Subir foto de la unidad", EDITAR_OPERACION),
+  r("get", "/unidades/:id/fotos/:fotoId", "Descargar foto de la unidad", VER_OPERACION),
   r("get", "/documentos/por-vencer", "Documentos por vencer", VER_OPERACION),
   r("get", "/reglas-chofer", "Reglas de calificación", VER_OPERACION),
   r("post", "/reglas-chofer", "Crear regla", EDITAR_OPERACION),

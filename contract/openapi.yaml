@@ -127,8 +127,162 @@ paths:
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
       x-permisos:
+        - solicitud.ver
+        - solicitud.crear
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Registrar cliente como prospecto
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - solicitud.crear
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/clientes/{id}:
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Ficha del cliente
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - solicitud.ver
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+    put:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Editar cliente
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: &a1
         - solicitud.crear
         - solicitud.editar
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/clientes/{id}/documentos:
+    put:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Registrar documento del cliente
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a1
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/clientes/{id}/documentos/{tipoDocumentoId}/archivo:
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Subir archivo del documento
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: tipoDocumentoId
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a1
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Descargar archivo del documento
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: tipoDocumentoId
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - solicitud.ver
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/clientes/{id}/registro:
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Pasar el cliente a Registrado
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a1
       responses:
         "200":
           description: OK
@@ -652,7 +806,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: &a1
+      x-permisos: &a2
         - param.operacion.editar
       responses:
         "200":
@@ -674,7 +828,7 @@ paths:
             type: string
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: *a1
+      x-permisos: *a2
       responses:
         "200":
           description: OK
@@ -690,7 +844,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: &a2
+      x-permisos: &a3
         - param.operacion.ver
       responses:
         "200":
@@ -706,7 +860,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: *a1
+      x-permisos: *a2
       responses:
         "200":
           description: OK
@@ -727,7 +881,7 @@ paths:
             type: string
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: *a1
+      x-permisos: *a2
       responses:
         "200":
           description: OK
@@ -748,7 +902,7 @@ paths:
             type: string
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: *a1
+      x-permisos: *a2
       responses:
         "200":
           description: OK
@@ -769,7 +923,7 @@ paths:
             type: string
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: *a2
+      x-permisos: *a3
       responses:
         "200":
           description: OK
@@ -785,7 +939,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: *a2
+      x-permisos: *a3
       responses:
         "200":
           description: OK
@@ -800,7 +954,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: *a1
+      x-permisos: *a2
       responses:
         "200":
           description: OK
@@ -821,7 +975,7 @@ paths:
             type: string
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: *a1
+      x-permisos: *a2
       responses:
         "200":
           description: OK
@@ -842,7 +996,7 @@ paths:
             type: string
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: *a2
+      x-permisos: *a3
       responses:
         "200":
           description: OK
@@ -858,7 +1012,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: *a2
+      x-permisos: *a3
       responses:
         "200":
           description: OK
@@ -873,7 +1027,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: *a1
+      x-permisos: *a2
       responses:
         "200":
           description: OK
@@ -894,7 +1048,7 @@ paths:
             type: string
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: *a1
+      x-permisos: *a2
       responses:
         "200":
           description: OK
@@ -915,7 +1069,7 @@ paths:
             type: string
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: *a2
+      x-permisos: *a3
       responses:
         "200":
           description: OK
@@ -931,7 +1085,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: *a2
+      x-permisos: *a3
       responses:
         "200":
           description: OK
@@ -946,7 +1100,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: *a1
+      x-permisos: *a2
       responses:
         "200":
           description: OK
@@ -967,7 +1121,7 @@ paths:
             type: string
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: *a1
+      x-permisos: *a2
       responses:
         "200":
           description: OK
@@ -983,7 +1137,115 @@ paths:
       parameters:
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: *a1
+      x-permisos: *a2
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/documentos/{id}/archivo:
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Subir archivo del documento
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a2
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Descargar archivo del documento
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a3
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/unidades/{id}/fotos:
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Fotos de la unidad
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a3
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Subir foto de la unidad
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a2
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/unidades/{id}/fotos/{fotoId}:
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Descargar foto de la unidad
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: fotoId
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a3
       responses:
         "200":
           description: OK
@@ -999,7 +1261,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: *a2
+      x-permisos: *a3
       responses:
         "200":
           description: OK
@@ -1015,7 +1277,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: *a2
+      x-permisos: *a3
       responses:
         "200":
           description: OK
@@ -1030,7 +1292,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: *a1
+      x-permisos: *a2
       responses:
         "200":
           description: OK
@@ -1051,7 +1313,7 @@ paths:
             type: string
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: *a1
+      x-permisos: *a2
       responses:
         "200":
           description: OK
@@ -1072,7 +1334,7 @@ paths:
             type: string
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: *a1
+      x-permisos: *a2
       responses:
         "200":
           description: OK
@@ -1093,7 +1355,7 @@ paths:
             type: string
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: *a1
+      x-permisos: *a2
       responses:
         "200":
           description: OK
@@ -1114,7 +1376,7 @@ paths:
             type: string
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: *a1
+      x-permisos: *a2
       responses:
         "200":
           description: OK
@@ -1135,7 +1397,7 @@ paths:
             type: string
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: *a1
+      x-permisos: *a2
       responses:
         "200":
           description: OK
@@ -1156,7 +1418,7 @@ paths:
             type: string
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: *a1
+      x-permisos: *a2
       responses:
         "200":
           description: OK
@@ -1177,7 +1439,7 @@ paths:
             type: string
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: *a1
+      x-permisos: *a2
       responses:
         "200":
           description: OK
