@@ -174,6 +174,30 @@ describe("Vista del expediente", () => {
   });
 });
 
+describe("R28 · auxiliar en la vista", () => {
+  test("no ofrece aprobar si la regla exige auxiliar y no hay uno", async () => {
+    const { accionesDelExpediente } = await import("../src/routes/vistas");
+    const sesion = {
+      usuario: { id: 3, nombre: "", cargo: "", correo: "" },
+      rol: { id: 2, codigo: "OPERACIONES", nombre: "" },
+      permisos: ["solicitud.aprobar"],
+    };
+    const base = {
+      estado: "COTIZADO" as const,
+      creadoPor: { id: 2 },
+      cotizacion: { estado: "ENVIADA" as const, aprobacionManual: null },
+    };
+    const sinAuxiliar = {
+      resultadoUnidad: "CUMPLE",
+      resultadoChofer: "CUMPLE",
+      detalle: { requisitos: { requiereAuxiliar: true } },
+    };
+    expect(accionesDelExpediente({ ...base, asignacion: sinAuxiliar }, sesion).aprobar).toBe(false);
+    const conAuxiliar = { ...sinAuxiliar, auxiliarId: 9, resultadoAuxiliar: "CUMPLE" };
+    expect(accionesDelExpediente({ ...base, asignacion: conAuxiliar }, sesion).aprobar).toBe(true);
+  });
+});
+
 describe("Reenvío de archivos", () => {
   test("el multipart llega intacto a la API", async () => {
     const form = new FormData();

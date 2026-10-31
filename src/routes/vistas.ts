@@ -4,7 +4,13 @@ type ExpedienteApi = {
   estado: "SOLICITADO" | "COTIZADO" | "APROBADO" | "RECHAZADO";
   creadoPor: { id: number } | null;
   cotizacion: { estado: "BORRADOR" | "ENVIADA" | "ACEPTADA"; aprobacionManual: string | null } | null;
-  asignacion: { resultadoUnidad: string; resultadoChofer: string } | null;
+  asignacion: {
+    resultadoUnidad: string;
+    resultadoChofer: string;
+    auxiliarId?: number | null;
+    resultadoAuxiliar?: string | null;
+    detalle?: { requisitos?: { requiereAuxiliar?: boolean } };
+  } | null;
 };
 
 /**
@@ -16,7 +22,10 @@ export function accionesDelExpediente(exp: ExpedienteApi, sesion: Sesion) {
   const abierto = exp.estado === "SOLICITADO" || exp.estado === "COTIZADO";
   const cot = exp.cotizacion;
   const esCreador = exp.creadoPor?.id === sesion.usuario.id;
-  const verificado = exp.asignacion?.resultadoUnidad === "CUMPLE" && exp.asignacion.resultadoChofer === "CUMPLE";
+  const a = exp.asignacion;
+  // R28: el auxiliar elegido debe estar Apto, y si la regla lo exige debe haber uno.
+  const auxiliarOk = a?.auxiliarId ? a.resultadoAuxiliar === "CUMPLE" : !a?.detalle?.requisitos?.requiereAuxiliar;
+  const verificado = a?.resultadoUnidad === "CUMPLE" && a.resultadoChofer === "CUMPLE" && auxiliarOk;
 
   return {
     editarSolicitud: p("solicitud.editar") && exp.estado === "SOLICITADO",
