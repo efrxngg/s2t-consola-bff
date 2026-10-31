@@ -1,0 +1,1408 @@
+openapi: 3.1.0
+info:
+  title: s2t-consola-bff
+  version: 0.1.0
+  description: "BFF de s2t-consola-web. Valida el usuario y el rol de X-User y X-Role, aplica los permisos de cada operación (x-permisos: basta uno) y reenvía a s2t-transporte-api. Los cuerpos y respuestas de las rutas reenviadas son los del contrato de la API."
+servers:
+  - url: http://localhost:3001
+paths:
+  /api/salud:
+    get:
+      tags:
+        - Público
+      summary: Estado del BFF
+      parameters: []
+      responses:
+        "200":
+          description: OK
+  /api/ingreso/usuarios:
+    get:
+      tags:
+        - Público
+      summary: Usuarios activos con sus roles para el selector de ingreso
+      parameters: []
+      responses:
+        "200":
+          description: OK
+  /api/sesion:
+    get:
+      tags:
+        - Vistas
+      summary: Usuario, rol y permisos de quien entró
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: []
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/ingreso:
+    post:
+      tags:
+        - Vistas
+      summary: Registrar el ingreso con el usuario y rol elegidos
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: []
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/tablero:
+    get:
+      tags:
+        - Vistas
+      summary: Tablero; un rol sin tablero.ver_todo ve solo lo suyo
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - tablero.ver_propio
+        - tablero.ver_todo
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/expedientes/{id}:
+    get:
+      tags:
+        - Vistas
+      summary: Expediente con las acciones que el rol puede hacer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - solicitud.ver
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/expedientes/numero/{numero}:
+    get:
+      tags:
+        - Vistas
+      summary: Buscar expediente por número
+      parameters:
+        - name: numero
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - solicitud.ver
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/clientes:
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Buscar clientes
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - solicitud.crear
+        - solicitud.editar
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/expedientes:
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Registrar solicitud
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - solicitud.crear
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/expedientes/{id}/solicitud:
+    put:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Editar solicitud
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - solicitud.editar
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/expedientes/{id}/adjuntos:
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Adjuntar respaldo PDF o .eml
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - solicitud.crear
+        - solicitud.editar
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/expedientes/{id}/adjuntos/{adjuntoId}:
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Descargar adjunto
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: adjuntoId
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - solicitud.ver
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/expedientes/{id}/cotizacion/calculo:
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Calcular cotización
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - cotizacion.crear
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/expedientes/{id}/cotizacion:
+    put:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Guardar cotización
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - cotizacion.crear
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/expedientes/{id}/cotizacion/valor-manual:
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Aprobar valor manual
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - param.tarifas.editar
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/expedientes/{id}/cotizacion/envio:
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Enviar cotización
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - cotizacion.enviar
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/expedientes/{id}/cotizacion/aceptacion:
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Registrar aceptación
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - cotizacion.enviar
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/expedientes/{id}/verificacion:
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Verificar transportista
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - transportista.ver
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/expedientes/{id}/asignacion:
+    put:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Elegir unidad y chofer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - transportista.verificar
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/expedientes/{id}/aprobacion:
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Aprobar solicitud
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - solicitud.aprobar
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/expedientes/{id}/rechazo:
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Rechazar solicitud
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - solicitud.aprobar
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/rutas:
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Rutas autorizadas
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - param.rutas.ver
+        - cotizacion.crear
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Crear ruta
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - param.rutas.editar
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/rutas/{id}:
+    put:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Editar ruta
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - param.rutas.editar
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/rutas/{id}/estado:
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Activar o desactivar ruta
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - param.rutas.editar
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/tarifas:
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Tarifas por ruta y tipo
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - param.tarifas.ver
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+    put:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Cambiar tarifa
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - param.tarifas.editar
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/tarifas/{id}/historial:
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Historial de tarifa
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - param.tarifas.ver
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/impuestos:
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: IVA por servicio
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - param.tarifas.ver
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/impuestos/{servicio}:
+    put:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Cambiar IVA
+      parameters:
+        - name: servicio
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - param.tarifas.editar
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/clases-carga:
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Clases de carga
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: []
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/licencias:
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Categorías de licencia
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: []
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/tipos-vehiculo:
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Tipos de vehículo
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - param.operacion.ver
+        - cotizacion.crear
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Crear tipo de vehículo
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: &a1
+        - param.operacion.editar
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/tipos-vehiculo/{id}:
+    put:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Editar tipo de vehículo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a1
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/transportistas:
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Transportistas
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: &a2
+        - param.operacion.ver
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Crear transportista
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a1
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/transportistas/{id}:
+    put:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Editar transportista
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a1
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/transportistas/{id}/calificacion:
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Calificar tercero
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a1
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/transportistas/{id}/documentos:
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Documentos del transportista
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a2
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/unidades:
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Unidades
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a2
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Crear unidad
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a1
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/unidades/{id}:
+    put:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Editar unidad
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a1
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/unidades/{id}/documentos:
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Documentos de la unidad
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a2
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/choferes:
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Choferes
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a2
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Crear chofer
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a1
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/choferes/{id}:
+    put:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Editar chofer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a1
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/choferes/{id}/documentos:
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Documentos del chofer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a2
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/tipos-documento:
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Tipos de documento
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a2
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Crear tipo de documento
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a1
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/tipos-documento/{id}:
+    put:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Editar tipo de documento
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a1
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/documentos:
+    put:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Registrar documento
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a1
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/documentos/por-vencer:
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Documentos por vencer
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a2
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/reglas-chofer:
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Reglas de calificación
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a2
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Crear regla
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a1
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/reglas-chofer/{id}:
+    put:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Editar regla
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a1
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/tipos-vehiculo/{id}/estado:
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Activar o desactivar
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a1
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/transportistas/{id}/estado:
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Activar o desactivar
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a1
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/unidades/{id}/estado:
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Activar o desactivar
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a1
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/choferes/{id}/estado:
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Activar o desactivar
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a1
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/tipos-documento/{id}/estado:
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Activar o desactivar
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a1
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/reglas-chofer/{id}/estado:
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Activar o desactivar
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a1
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/accesos/usuarios:
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Usuarios
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - seguridad.usuarios
+        - seguridad.roles
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Crear usuario
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - seguridad.usuarios
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/accesos/usuarios/{id}:
+    put:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Editar usuario
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - seguridad.usuarios
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/accesos/usuarios/{id}/estado:
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Activar o desactivar usuario
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - seguridad.usuarios
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/accesos/usuarios/{id}/roles:
+    put:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Asignar roles
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - seguridad.usuarios
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/accesos/roles:
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Roles
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - seguridad.usuarios
+        - seguridad.roles
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Crear rol
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - seguridad.roles
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/accesos/roles/{id}:
+    put:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Editar rol
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - seguridad.roles
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/accesos/permisos:
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Catálogo de permisos
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - seguridad.usuarios
+        - seguridad.roles
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/auditoria:
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Auditoría
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - seguridad.roles
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+components:
+  parameters:
+    XUser:
+      name: X-User
+      in: header
+      required: true
+      schema:
+        type: string
+        pattern: ^\d+$
+    XRole:
+      name: X-Role
+      in: header
+      required: true
+      schema:
+        type: string
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                properties:
+                  codigo:
+                    type: string
+                  mensaje:
+                    type: string

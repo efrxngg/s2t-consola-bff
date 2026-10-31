@@ -1,0 +1,180 @@
+import { beforeEach, describe, expect, test } from "bun:test";
+import { Hono } from "hono";
+import { crearApp } from "../src/app";
+import { TransporteApi } from "../src/clients/transporteApi";
+import { RUTAS_REENVIADAS } from "../src/routes/tabla";
+
+const PERMISOS: Record<string, string[]> = {
+  COMERCIAL: [
+    "tablero.ver_propio",
+    "solicitud.ver",
+    "solicitud.crear",
+    "solicitud.editar",
+    "cotizacion.crear",
+    "cotizacion.enviar",
+    "param.rutas.ver",
+  ],
+  OPERACIONES: [
+    "tablero.ver_todo",
+    "solicitud.ver",
+    "solicitud.aprobar",
+    "transportista.ver",
+    "transportista.verificar",
+  ],
+};
+
+type Llamada = { ruta: string; usuario: string | null; rol: string | null; tipo: string | null; cuerpo: string };
+let llamadas: Llamada[];
+
+/** API falsa: responde el contexto de sesión y registra lo que recibe. */
+function apiFalsa() {
+  const api = new Hono();
+  api.use(async (c, next) => {
+    llamadas.push({
+      ruta: c.req.path + new URL(c.req.url).search,
+      usuario: c.req.header("X-User") ?? null,
+      rol: c.req.header("X-Role") ?? null,
+      tipo: c.req.header("content-type") ?? null,
+      cuerpo: c.req.method === "GET" ? "" : await c.req.raw.clone().text(),
+    });
+    await next();
+  });
+  api.get("/accesos/contexto", (c) => {
+    const usuario = Number(c.req.header("X-User"));
+    const rol = c.req.header("X-Role") ?? "";
+    if (usuario === 9)
+      return c.json({ error: { codigo: "USUARIO_INACTIVO", mensaje: "El usuario está desactivado" } }, 403);
+    return c.json({
+      usuario: { id: usuario, nombre: `Usuario ${usuario}`, cargo: "", correo: "" },
+      rol: { id: 1, codigo: rol, nombre: rol },
+      permisos: PERMISOS[rol] ?? [],
+    });
+  });
+  api.get("/accesos/ingreso/usuarios", (c) => c.json([{ id: 2, nombre: "Andrea" }]));
+  api.get("/tablero", (c) => c.json({ conteos: {}, expedientes: [] }));
+  api.get("/expedientes/:id/adjuntos/:a", (c) =>
+    c.body("%PDF", 200, { "Content-Type": "application/pdf", "Content-Disposition": "attachment; filename=a.pdf" }),
+  );
+  api.get("/expedientes/:id", (c) =>
+    c.json({
+      id: Number(c.req.param("id")),
+      estado: "COTIZADO",
+      creadoPor: { id: c.req.param("id") === "1" ? 2 : 5 },
+      cotizacion: { estado: "ENVIADA", aprobacionManual: null },
+      asignacion: { resultadoUnidad: "CUMPLE", resultadoChofer: "CUMPLE" },
+    }),
+  );
+  api.all("*", (c) => c.json({ ok: true, ruta: c.req.path }));
+  return api;
+}
+
+const bff = () => crearApp(new TransporteApi("http://api.test", (r) => Promise.resolve(apiFalsa().fetch(r))));
+const pedir = (ruta: string, usuario?: number, rol?: string, init: RequestInit = {}) => {
+  const headers = new Headers(init.headers);
+  if (usuario) headers.set("X-User", String(usuario));
+  if (rol) headers.set("X-Role", rol);
+  return bff().request(`/api${ruta}`, { ...init, headers });
+};
+// biome-ignore lint/suspicious/noExplicitAny: las pruebas leen respuestas JSON arbitrarias
+const leer = (r: Response): Promise<any> => r.json();
+const llamadasA = (ruta: string) => llamadas.filter((l) => l.ruta.startsWith(ruta));
+
+beforeEach(() => {
+  llamadas = [];
+});
+
+describe("Seguridad simulada con X-User y X-Role", () => {
+  test("sin cabeceras no entra", async () => {
+    expect((await pedir("/tablero")).status).toBe(401);
+  });
+
+  test("el selector de ingreso es público", async () => {
+    expect((await pedir("/ingreso/usuarios")).status).toBe(200);
+  });
+
+  test("un usuario desactivado o sin ese rol queda fuera", async () => {
+    const r = await pedir("/tablero", 9, "COMERCIAL");
+    expect(r.status).toBe(403);
+    expect((await leer(r)).error.codigo).toBe("USUARIO_INACTIVO");
+  });
+
+  test("la sesión devuelve los permisos del rol elegido", async () => {
+    const r = await pedir("/sesion", 2, "COMERCIAL");
+    expect((await leer(r)).permisos).toContain("solicitud.crear");
+  });
+
+  test("las cabeceras viajan a la API con el usuario confirmado", async () => {
+    await pedir("/rutas?activas=true", 2, "COMERCIAL");
+    expect(llamadasA("/rutas")[0]).toMatchObject({ usuario: "2", rol: "COMERCIAL", ruta: "/rutas?activas=true" });
+  });
+});
+
+describe("R17 · control de acceso en cada acción", () => {
+  test("sin el permiso la llamada directa se rechaza y no llega a la API", async () => {
+    const r = await pedir("/expedientes/1/aprobacion", 2, "COMERCIAL", { method: "POST" });
+    expect(r.status).toBe(403);
+    expect((await leer(r)).error.codigo).toBe("SIN_PERMISO");
+    expect(llamadasA("/expedientes/1/aprobacion")).toHaveLength(0);
+  });
+
+  test("con el permiso se reenvía", async () => {
+    const r = await pedir("/expedientes/1/aprobacion", 3, "OPERACIONES", { method: "POST" });
+    expect(r.status).toBe(200);
+    expect(llamadasA("/expedientes/1/aprobacion")).toHaveLength(1);
+  });
+
+  test("todas las rutas que cambian datos exigen algún permiso", () => {
+    expect(RUTAS_REENVIADAS.filter((r) => r.metodo !== "get" && r.permisos.length === 0)).toEqual([]);
+  });
+});
+
+describe("R01 · alcance del tablero y de los expedientes", () => {
+  test("un comercial ve solo sus solicitudes", async () => {
+    const r = await pedir("/tablero?q=manta", 2, "COMERCIAL");
+    expect((await leer(r)).alcance).toBe("PROPIO");
+    expect(llamadasA("/tablero")[0]?.ruta).toBe("/tablero?q=manta&creadoPor=2");
+  });
+
+  test("operaciones ve todo", async () => {
+    await pedir("/tablero", 3, "OPERACIONES");
+    expect(llamadasA("/tablero")[0]?.ruta).toBe("/tablero");
+  });
+
+  test("un comercial no abre ni cotiza el expediente de otro", async () => {
+    expect((await pedir("/expedientes/1", 2, "COMERCIAL")).status).toBe(200);
+    expect((await pedir("/expedientes/7", 2, "COMERCIAL")).status).toBe(403);
+    const cotizarAjeno = await pedir("/expedientes/7/cotizacion", 2, "COMERCIAL", { method: "PUT", body: "{}" });
+    expect(cotizarAjeno.status).toBe(403);
+  });
+});
+
+describe("Vista del expediente", () => {
+  test("arma las acciones según el rol y bloquea al creador por separación de funciones", async () => {
+    const comoOperaciones = await leer(await pedir("/expedientes/7", 3, "OPERACIONES"));
+    expect(comoOperaciones.acciones.aprobar).toBe(true);
+    expect(comoOperaciones.acciones.cotizar).toBe(false);
+
+    const comoCreador = await leer(await pedir("/expedientes/7", 5, "OPERACIONES"));
+    expect(comoCreador.acciones.aprobar).toBe(false);
+    expect(comoCreador.acciones.bloqueadoPorSeparacion).toBe(true);
+  });
+});
+
+describe("Reenvío de archivos", () => {
+  test("el multipart llega intacto a la API", async () => {
+    const form = new FormData();
+    form.append("archivo", new File(["%PDF-1.4"], "correo.pdf", { type: "application/pdf" }));
+    const r = await pedir("/expedientes/1/adjuntos", 2, "COMERCIAL", { method: "POST", body: form });
+    expect(r.status).toBe(200);
+    const l = llamadasA("/expedientes/1/adjuntos")[0];
+    expect(l?.tipo).toStartWith("multipart/form-data");
+    expect(l?.cuerpo).toContain("%PDF-1.4");
+  });
+
+  test("la descarga conserva tipo y nombre del archivo", async () => {
+    const r = await pedir("/expedientes/1/adjuntos/3", 2, "COMERCIAL");
+    expect(r.headers.get("content-type")).toBe("application/pdf");
+    expect(r.headers.get("content-disposition")).toContain("a.pdf");
+    expect(await r.text()).toBe("%PDF");
+  });
+});
