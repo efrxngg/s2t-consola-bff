@@ -2,6 +2,12 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/).
 
+## [0.3.0] - 2026-11-01
+
+### Añadido
+
+- Reenvío de localidades (lectura para quien registra solicitudes o cotiza; cambios con `param.rutas.editar`), ruta sugerida y rutas recientes del cliente (R32).
+
 ## [0.2.1] - 2026-10-31
 
 ### Corregido
