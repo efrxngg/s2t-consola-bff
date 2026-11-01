@@ -142,6 +142,21 @@ describe("R30 y R31 · clientes, archivos y fotos", () => {
   });
 });
 
+describe("Localidades · origen y destino del catálogo", () => {
+  test("quien registra solicitudes elige localidades y consulta la ruta sugerida", async () => {
+    expect((await pedir("/localidades?activas=true", 2, "COMERCIAL")).status).toBe(200);
+    expect((await pedir("/rutas/sugerida?origenId=1&destinoId=2", 2, "COMERCIAL")).status).toBe(200);
+    expect(llamadasA("/rutas/sugerida")[0]?.ruta).toBe("/rutas/sugerida?origenId=1&destinoId=2");
+    expect((await pedir("/clientes/1/rutas-recientes", 2, "COMERCIAL")).status).toBe(200);
+  });
+
+  test("el catálogo solo lo cambia quien edita rutas", async () => {
+    const crear = { method: "POST", body: "{}" };
+    expect((await pedir("/localidades", 2, "COMERCIAL", crear)).status).toBe(403);
+    expect((await pedir("/localidades", 3, "OPERACIONES")).status).toBe(403);
+  });
+});
+
 describe("R01 · alcance del tablero y de los expedientes", () => {
   test("un comercial ve solo sus solicitudes", async () => {
     const r = await pedir("/tablero?q=manta", 2, "COMERCIAL");

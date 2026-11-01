@@ -24,6 +24,8 @@ const r = (metodo: Metodo, ruta: string, resumen: string, permisos: string[], al
 const VER_OPERACION = ["param.operacion.ver"];
 const EDITAR_OPERACION = ["param.operacion.editar"];
 const MANTENER_CLIENTE = ["solicitud.crear", "solicitud.editar"];
+// Origen y destino se eligen del catálogo al registrar la solicitud y al cotizar.
+const ELEGIR_LUGAR = ["param.rutas.ver", ...MANTENER_CLIENTE, "cotizacion.crear"];
 
 /** Rutas que se reenvían sin cambios a la API. Las que arman vistas están en vistas.ts. */
 export const RUTAS_REENVIADAS: RutaBff[] = [
@@ -37,6 +39,7 @@ export const RUTAS_REENVIADAS: RutaBff[] = [
   r("post", "/clientes/:id/documentos/:tipoDocumentoId/archivo", "Subir archivo del documento", MANTENER_CLIENTE),
   r("get", "/clientes/:id/documentos/:tipoDocumentoId/archivo", "Descargar archivo del documento", ["solicitud.ver"]),
   r("post", "/clientes/:id/registro", "Pasar el cliente a Registrado", MANTENER_CLIENTE),
+  r("get", "/clientes/:id/rutas-recientes", "Últimas rutas que pidió el cliente", MANTENER_CLIENTE),
   r("post", "/expedientes", "Registrar solicitud", ["solicitud.crear"]),
   r("put", "/expedientes/:id/solicitud", "Editar solicitud", ["solicitud.editar"], true),
   r("post", "/expedientes/:id/adjuntos", "Adjuntar respaldo PDF o .eml", ["solicitud.crear", "solicitud.editar"], true),
@@ -52,8 +55,13 @@ export const RUTAS_REENVIADAS: RutaBff[] = [
   r("put", "/expedientes/:id/asignacion", "Elegir unidad y chofer", ["transportista.verificar"], true),
   r("post", "/expedientes/:id/aprobacion", "Aprobar solicitud", ["solicitud.aprobar"], true),
   r("post", "/expedientes/:id/rechazo", "Rechazar solicitud", ["solicitud.aprobar"], true),
-  // Rutas, tarifas e IVA
+  // Localidades, rutas, tarifas e IVA
+  r("get", "/localidades", "Localidades", ELEGIR_LUGAR),
+  r("post", "/localidades", "Crear localidad", ["param.rutas.editar"]),
+  r("put", "/localidades/:id", "Editar localidad", ["param.rutas.editar"]),
+  r("post", "/localidades/:id/estado", "Activar o desactivar localidad", ["param.rutas.editar"]),
   r("get", "/rutas", "Rutas autorizadas", ["param.rutas.ver", "cotizacion.crear"]),
+  r("get", "/rutas/sugerida", "Ruta autorizada entre dos localidades", ELEGIR_LUGAR),
   r("post", "/rutas", "Crear ruta", ["param.rutas.editar"]),
   r("put", "/rutas/:id", "Editar ruta", ["param.rutas.editar"]),
   r("post", "/rutas/:id/estado", "Activar o desactivar ruta", ["param.rutas.editar"]),
