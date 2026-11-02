@@ -72,6 +72,9 @@ export const RUTAS_REENVIADAS: RutaBff[] = [
   r("put", "/impuestos/:servicio", "Cambiar IVA", ["param.tarifas.editar"]),
   // Catálogos
   r("get", "/clases-carga", "Clases de carga", []),
+  r("post", "/clases-carga", "Crear clase de carga", EDITAR_OPERACION),
+  r("put", "/clases-carga/:codigo", "Cambiar nombre de clase de carga", EDITAR_OPERACION),
+  r("post", "/clases-carga/:codigo/estado", "Activar o desactivar clase de carga", EDITAR_OPERACION),
   r("get", "/licencias", "Categorías de licencia", []),
   // Flota
   r("get", "/tipos-vehiculo", "Tipos de vehículo", [...VER_OPERACION, "cotizacion.crear"]),
@@ -119,7 +122,13 @@ export const RUTAS_REENVIADAS: RutaBff[] = [
   r("post", "/accesos/permisos", "Agregar permiso", ["seguridad.roles"]),
   r("put", "/accesos/permisos/:codigo", "Editar permiso", ["seguridad.roles"]),
   r("post", "/accesos/permisos/:codigo/estado", "Activar o desactivar permiso", ["seguridad.roles"]),
-  r("get", "/auditoria", "Auditoría", ["seguridad.roles"]),
+  r("get", "/auditoria", "Auditoría de parámetros y expedientes", ["seguridad.roles"]),
+  // Quien ve alguna parte de la parametrización ve su historial de cambios.
+  r("get", "/parametros/auditoria", "Auditoría de la parametrización", [
+    "param.rutas.ver",
+    "param.tarifas.ver",
+    "param.operacion.ver",
+  ]),
 ];
 
 /** Rutas con lógica propia del BFF (vistas armadas). Se listan para el contrato. */

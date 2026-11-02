@@ -21,6 +21,8 @@ const PERMISOS: Record<string, string[]> = {
     "solicitud.aprobar",
     "transportista.ver",
     "transportista.verificar",
+    "param.operacion.ver",
+    "param.operacion.editar",
   ],
   GERENCIA: ["tablero.ver_todo", "solicitud.ver", "param.rutas.editar", "seguridad.usuarios", "seguridad.roles"],
 };
@@ -159,6 +161,21 @@ describe("Permisos administrables", () => {
     const estado = await pedir("/accesos/permisos/flota.exportar/estado", 1, "GERENCIA", crear);
     expect(estado.status).toBe(200);
     expect(llamadasA("/accesos/permisos/flota.exportar/estado")).toHaveLength(1);
+  });
+});
+
+describe("Parametrización · clases de carga y auditoría", () => {
+  test("las clases de carga se cambian con param.operacion.editar", async () => {
+    const crear = { method: "POST", body: "{}" };
+    expect((await pedir("/clases-carga", 2, "COMERCIAL", crear)).status).toBe(403);
+    expect((await pedir("/clases-carga", 3, "OPERACIONES", crear)).status).toBe(200);
+    expect((await pedir("/clases-carga/GRANEL/estado", 3, "OPERACIONES", crear)).status).toBe(200);
+  });
+
+  test("quien consulta la parametrización ve su auditoría; la general sigue siendo de seguridad.roles", async () => {
+    expect((await pedir("/parametros/auditoria?entidad=ruta", 2, "COMERCIAL")).status).toBe(200);
+    expect(llamadasA("/parametros/auditoria")[0]?.ruta).toBe("/parametros/auditoria?entidad=ruta");
+    expect((await pedir("/auditoria", 2, "COMERCIAL")).status).toBe(403);
   });
 });
 

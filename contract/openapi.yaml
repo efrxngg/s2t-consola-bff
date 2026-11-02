@@ -899,6 +899,64 @@ paths:
           $ref: "#/components/responses/Error"
         "403":
           $ref: "#/components/responses/Error"
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Crear clase de carga
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: &a3
+        - param.operacion.editar
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/clases-carga/{codigo}:
+    put:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Cambiar nombre de clase de carga
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a3
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/clases-carga/{codigo}/estado:
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Activar o desactivar clase de carga
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos: *a3
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
   /api/licencias:
     get:
       tags:
@@ -940,8 +998,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
-      x-permisos: &a3
-        - param.operacion.editar
+      x-permisos: *a3
       responses:
         "200":
           description: OK
@@ -1819,12 +1876,31 @@ paths:
     get:
       tags:
         - Reenvío a s2t-transporte-api
-      summary: Auditoría
+      summary: Auditoría de parámetros y expedientes
       parameters:
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
       x-permisos:
         - seguridad.roles
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/parametros/auditoria:
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Auditoría de la parametrización
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - param.rutas.ver
+        - param.tarifas.ver
+        - param.operacion.ver
       responses:
         "200":
           description: OK
