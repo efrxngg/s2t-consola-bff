@@ -2,6 +2,12 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/).
 
+## [0.4.0] - 2026-11-02
+
+### Corregido
+
+- El contrato OpenAPI lleva la versión publicada (en 0.3.0 quedó con la anterior y fallaba su prueba).
+
 ## [0.3.0] - 2026-11-01
 
 ### Añadido
