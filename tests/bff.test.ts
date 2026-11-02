@@ -21,6 +21,7 @@ const PERMISOS: Record<string, string[]> = {
     "transportista.ver",
     "transportista.verificar",
   ],
+  GERENCIA: ["tablero.ver_todo", "solicitud.ver", "seguridad.usuarios", "seguridad.roles"],
 };
 
 type Llamada = { ruta: string; usuario: string | null; rol: string | null; tipo: string | null; cuerpo: string };
@@ -139,6 +140,17 @@ describe("R30 y R31 · clientes, archivos y fotos", () => {
     const form = new FormData();
     form.append("archivo", new File(["x"], "foto.jpg", { type: "image/jpeg" }));
     expect((await pedir("/unidades/1/fotos", 2, "COMERCIAL", { method: "POST", body: form })).status).toBe(403);
+  });
+});
+
+describe("Permisos administrables", () => {
+  test("solo quien administra roles agrega, edita o desactiva permisos", async () => {
+    const crear = { method: "POST", body: "{}" };
+    expect((await pedir("/accesos/permisos", 2, "COMERCIAL", crear)).status).toBe(403);
+    expect((await pedir("/accesos/permisos", 1, "GERENCIA", crear)).status).toBe(200);
+    const estado = await pedir("/accesos/permisos/flota.exportar/estado", 1, "GERENCIA", crear);
+    expect(estado.status).toBe(200);
+    expect(llamadasA("/accesos/permisos/flota.exportar/estado")).toHaveLength(1);
   });
 });
 

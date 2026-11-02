@@ -116,6 +116,9 @@ export const RUTAS_REENVIADAS: RutaBff[] = [
   r("post", "/accesos/roles", "Crear rol", ["seguridad.roles"]),
   r("put", "/accesos/roles/:id", "Editar rol", ["seguridad.roles"]),
   r("get", "/accesos/permisos", "Catálogo de permisos", ["seguridad.usuarios", "seguridad.roles"]),
+  r("post", "/accesos/permisos", "Agregar permiso", ["seguridad.roles"]),
+  r("put", "/accesos/permisos/:codigo", "Editar permiso", ["seguridad.roles"]),
+  r("post", "/accesos/permisos/:codigo/estado", "Activar o desactivar permiso", ["seguridad.roles"]),
   r("get", "/auditoria", "Auditoría", ["seguridad.roles"]),
 ];
 

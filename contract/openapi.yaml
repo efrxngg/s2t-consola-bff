@@ -1738,6 +1738,66 @@ paths:
           $ref: "#/components/responses/Error"
         "403":
           $ref: "#/components/responses/Error"
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Agregar permiso
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - seguridad.roles
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/accesos/permisos/{codigo}:
+    put:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Editar permiso
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - seguridad.roles
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/accesos/permisos/{codigo}/estado:
+    post:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Activar o desactivar permiso
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - seguridad.roles
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
   /api/auditoria:
     get:
       tags:
