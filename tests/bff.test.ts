@@ -76,6 +76,12 @@ function apiFalsa() {
 let consultasMapa: Request[] = [];
 const geocodificador = new Geocodificador("http://mapa.test", async (r) => {
   consultasMapa.push(r);
+  if (new URL(r.url).pathname === "/reverse") {
+    return Response.json({
+      display_name: "Jipijapa, Manabí, Ecuador",
+      address: { town: "Jipijapa", state: "Manabí", country: "Ecuador" },
+    });
+  }
   return Response.json([{ display_name: "Manta, Manabí, Ecuador", lat: "-0.9677", lon: "-80.7089" }]);
 });
 const bff = () =>
@@ -188,6 +194,14 @@ describe("Mapa · ubicar localidades", () => {
     const consulta = consultasMapa[0];
     expect(new URL(consulta?.url ?? "").searchParams.get("q")).toBe("Manta Ecuador");
     expect(consulta?.headers.get("User-Agent")).toContain("s2t-consola-bff");
+  });
+
+  test("un punto del mapa devuelve ciudad, provincia y país a quien registra solicitudes", async () => {
+    const r = await pedir("/geocodificacion/punto?lat=-1.35&lon=-80.58", 2, "COMERCIAL");
+    expect(r.status).toBe(200);
+    expect(await leer(r)).toMatchObject({ ciudad: "Jipijapa", provincia: "Manabí", pais: "Ecuador", latitud: -1.35 });
+    expect((await pedir("/geocodificacion/punto?lat=200&lon=0", 2, "COMERCIAL")).status).toBe(400);
+    expect((await pedir("/geocodificacion/punto?lat=-1&lon=-80", 3, "OPERACIONES")).status).toBe(403);
   });
 
   test("sin param.rutas.editar o con una consulta corta no se busca", async () => {

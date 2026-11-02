@@ -108,6 +108,26 @@ export function crearApp(
     }
   });
 
+  // Qué lugar hay donde se hizo clic en el mapa: para usarlo como ciudad no catalogada en la
+  // solicitud o la cotización, o para agregarlo al catálogo desde una ruta.
+  app.get(
+    "/geocodificacion/punto",
+    requiere("solicitud.crear", "solicitud.editar", "cotizacion.crear", "param.rutas.editar"),
+    async (c) => {
+      const lat = Number(c.req.query("lat"));
+      const lon = Number(c.req.query("lon"));
+      if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+        return error(c, 400, "PUNTO_INVALIDO", "El punto del mapa no es válido");
+      }
+      try {
+        return c.json(await geocodificador.enPunto(lat, lon));
+      } catch (e) {
+        console.error(e);
+        return error(c, 502, "MAPA_NO_DISPONIBLE", "No se pudo consultar el mapa; escriba el nombre de la ciudad");
+      }
+    },
+  );
+
   for (const ruta of RUTAS_REENVIADAS) {
     const middlewares: MiddlewareHandler<Env>[] = [requiere(...ruta.permisos)];
     if (ruta.alcanceExpediente) middlewares.push(alcanceDelExpediente);
