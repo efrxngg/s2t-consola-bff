@@ -2,6 +2,17 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/).
 
+## [0.7.0] - 2026-11-02
+
+### Añadido
+
+- Reenvío del alta, el cambio de nombre y la desactivación de clases de carga (`param.operacion.editar`).
+- `GET /api/parametros/auditoria` para quien consulta alguna parte de la parametrización; `/api/auditoria` sigue siendo de `seguridad.roles`.
+
+### Cambiado
+
+- PRD v1.6.
+
 ## [0.6.0] - 2026-11-02
 
 ### Añadido
