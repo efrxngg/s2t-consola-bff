@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: s2t-consola-bff
-  version: 0.5.0
+  version: 0.6.0
   description: "BFF de s2t-consola-web. Valida el usuario y el rol de X-User y X-Role, aplica los permisos de cada operación (x-permisos: basta uno) y reenvía a s2t-transporte-api. Los cuerpos y respuestas de las rutas reenviadas son los del contrato de la API."
 servers:
   - url: http://localhost:3001

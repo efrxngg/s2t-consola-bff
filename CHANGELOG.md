@@ -2,6 +2,12 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/).
 
+## [0.6.0] - 2026-11-02
+
+### Añadido
+
+- `GET /api/geocodificacion`: busca un lugar en Nominatim (OpenStreetMap) para ubicar una localidad; exige `param.rutas.editar` y se identifica con su `User-Agent`. La URL se cambia con `NOMINATIM_URL` (R32).
+
 ## [0.5.0] - 2026-11-02
 
 ### Añadido
