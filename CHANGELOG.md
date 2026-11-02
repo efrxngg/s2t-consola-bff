@@ -2,6 +2,12 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/).
 
+## [0.9.0] - 2026-11-02
+
+### Añadido
+
+- `GET /api/geocodificacion/punto?lat=&lon=`: qué ciudad, provincia y país hay en un punto del mapa (Nominatim reverse), para quien registra solicitudes, cotiza o edita rutas.
+
 ## [0.8.0] - 2026-11-02
 
 ### Añadido
