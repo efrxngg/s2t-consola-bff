@@ -204,6 +204,12 @@ describe("Localidades · origen y destino del catálogo", () => {
     expect((await pedir("/clientes/1/rutas-recientes", 2, "COMERCIAL")).status).toBe(200);
   });
 
+  test("la búsqueda paginada es de quien consulta rutas y pasa sus filtros a la API", async () => {
+    expect((await pedir("/localidades/buscar?q=tulcan&pagina=2", 2, "COMERCIAL")).status).toBe(200);
+    expect(llamadasA("/localidades/buscar")[0]?.ruta).toBe("/localidades/buscar?q=tulcan&pagina=2");
+    expect((await pedir("/localidades/buscar", 3, "OPERACIONES")).status).toBe(403);
+  });
+
   test("el catálogo solo lo cambia quien edita rutas", async () => {
     const crear = { method: "POST", body: "{}" };
     expect((await pedir("/localidades", 2, "COMERCIAL", crear)).status).toBe(403);

@@ -651,6 +651,23 @@ paths:
           $ref: "#/components/responses/Error"
         "403":
           $ref: "#/components/responses/Error"
+  /api/localidades/buscar:
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Página del catálogo de localidades con filtros
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - param.rutas.ver
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
   /api/localidades/{id}:
     put:
       tags:
