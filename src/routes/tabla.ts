@@ -132,6 +132,7 @@ export const RUTAS_DE_VISTA: RutaBff[] = [
   ]),
   r("get", "/expedientes/:id", "Expediente con las acciones que el rol puede hacer", ["solicitud.ver"], true),
   r("get", "/expedientes/numero/:numero", "Buscar expediente por número", ["solicitud.ver"]),
+  r("get", "/geocodificacion", "Buscar un lugar en OpenStreetMap para ubicar una localidad", ["param.rutas.editar"]),
 ];
 
 export const RUTAS_PUBLICAS = [

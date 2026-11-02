@@ -3,6 +3,7 @@
 BFF (Bun + Hono) de s2t-consola-web. El PRD está en `docs/prd-mvp.md`.
 
 - Sin dominio ni base de datos: valida usuario, rol y permisos y reenvía a s2t-transporte-api.
+- Única salida a un servicio externo: `GET /api/geocodificacion` consulta Nominatim (OpenStreetMap) con su `User-Agent` para ubicar localidades (`NOMINATIM_URL`); solo cuando alguien pulsa «Buscar en el mapa».
 - Seguridad simulada con las cabeceras `X-User` y `X-Role`; no agregar JWT, sesiones ni contraseñas.
 - Toda ruta expuesta va en `src/routes/tabla.ts` con sus permisos (basta uno). Las que arman vistas están en `src/app.ts`.
 - No compartir código con la API ni con la web.

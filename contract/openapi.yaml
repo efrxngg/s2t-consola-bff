@@ -118,6 +118,23 @@ paths:
           $ref: "#/components/responses/Error"
         "403":
           $ref: "#/components/responses/Error"
+  /api/geocodificacion:
+    get:
+      tags:
+        - Vistas
+      summary: Buscar un lugar en OpenStreetMap para ubicar una localidad
+      parameters:
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - param.rutas.editar
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
   /api/clientes:
     get:
       tags:

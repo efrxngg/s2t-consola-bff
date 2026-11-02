@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { Hono } from "hono";
 import { crearApp } from "../src/app";
+import { Geocodificador } from "../src/clients/geocodificador";
 import { TransporteApi } from "../src/clients/transporteApi";
 import { RUTAS_REENVIADAS } from "../src/routes/tabla";
 
@@ -21,7 +22,7 @@ const PERMISOS: Record<string, string[]> = {
     "transportista.ver",
     "transportista.verificar",
   ],
-  GERENCIA: ["tablero.ver_todo", "solicitud.ver", "seguridad.usuarios", "seguridad.roles"],
+  GERENCIA: ["tablero.ver_todo", "solicitud.ver", "param.rutas.editar", "seguridad.usuarios", "seguridad.roles"],
 };
 
 type Llamada = { ruta: string; usuario: string | null; rol: string | null; tipo: string | null; cuerpo: string };
@@ -69,7 +70,14 @@ function apiFalsa() {
   return api;
 }
 
-const bff = () => crearApp(new TransporteApi("http://api.test", (r) => Promise.resolve(apiFalsa().fetch(r))));
+/** Nominatim falso: devuelve un lugar y guarda la consulta. */
+let consultasMapa: Request[] = [];
+const geocodificador = new Geocodificador("http://mapa.test", async (r) => {
+  consultasMapa.push(r);
+  return Response.json([{ display_name: "Manta, Manabí, Ecuador", lat: "-0.9677", lon: "-80.7089" }]);
+});
+const bff = () =>
+  crearApp(new TransporteApi("http://api.test", (r) => Promise.resolve(apiFalsa().fetch(r))), { geocodificador });
 const pedir = (ruta: string, usuario?: number, rol?: string, init: RequestInit = {}) => {
   const headers = new Headers(init.headers);
   if (usuario) headers.set("X-User", String(usuario));
@@ -151,6 +159,23 @@ describe("Permisos administrables", () => {
     const estado = await pedir("/accesos/permisos/flota.exportar/estado", 1, "GERENCIA", crear);
     expect(estado.status).toBe(200);
     expect(llamadasA("/accesos/permisos/flota.exportar/estado")).toHaveLength(1);
+  });
+});
+
+describe("Mapa · ubicar localidades", () => {
+  test("quien edita rutas busca un lugar y el BFF se identifica ante Nominatim", async () => {
+    consultasMapa = [];
+    const r = await pedir("/geocodificacion?q=Manta%20Ecuador", 3, "GERENCIA");
+    expect(r.status).toBe(200);
+    expect(await leer(r)).toEqual([{ nombre: "Manta, Manabí, Ecuador", latitud: -0.9677, longitud: -80.7089 }]);
+    const consulta = consultasMapa[0];
+    expect(new URL(consulta?.url ?? "").searchParams.get("q")).toBe("Manta Ecuador");
+    expect(consulta?.headers.get("User-Agent")).toContain("s2t-consola-bff");
+  });
+
+  test("sin param.rutas.editar o con una consulta corta no se busca", async () => {
+    expect((await pedir("/geocodificacion?q=Manta", 2, "COMERCIAL")).status).toBe(403);
+    expect((await pedir("/geocodificacion?q=Ma", 3, "GERENCIA")).status).toBe(400);
   });
 });
 

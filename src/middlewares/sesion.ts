@@ -3,7 +3,7 @@ import type { Sesion, TransporteApi } from "../clients/transporteApi";
 
 export type Env = { Variables: { sesion: Sesion; api: TransporteApi } };
 
-export function error(c: Context, status: 401 | 403 | 404 | 502, codigo: string, mensaje: string) {
+export function error(c: Context, status: 400 | 401 | 403 | 404 | 502, codigo: string, mensaje: string) {
   return c.json({ error: { codigo, mensaje } }, status);
 }
 

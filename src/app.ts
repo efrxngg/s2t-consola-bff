@@ -1,6 +1,7 @@
 import { Hono, type MiddlewareHandler } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
+import { Geocodificador } from "./clients/geocodificador";
 import type { TransporteApi } from "./clients/transporteApi";
 import { type Env, error, requiere, sesionDesdeCabeceras, tiene } from "./middlewares/sesion";
 import { RUTAS_REENVIADAS } from "./routes/tabla";
@@ -30,7 +31,11 @@ const alcanceDelExpediente: MiddlewareHandler<Env> = async (c, next) => {
   await next();
 };
 
-export function crearApp(api: TransporteApi, opciones: { corsOrigin?: string; log?: boolean } = {}) {
+export function crearApp(
+  api: TransporteApi,
+  opciones: { corsOrigin?: string; log?: boolean; geocodificador?: Geocodificador } = {},
+) {
+  const geocodificador = opciones.geocodificador ?? new Geocodificador();
   const app = new Hono<Env>().basePath("/api");
   if (opciones.log) app.use(logger());
   if (opciones.corsOrigin) {
@@ -89,6 +94,18 @@ export function crearApp(api: TransporteApi, opciones: { corsOrigin?: string; lo
     );
     if (r.status !== 200) return c.json(r.datos as object, r.status as 404);
     return c.json({ ...r.datos, acciones: accionesDelExpediente(r.datos, c.var.sesion) });
+  });
+
+  // Ubicar una localidad por nombre al crearla o editarla (OpenStreetMap · Nominatim).
+  app.get("/geocodificacion", requiere("param.rutas.editar"), async (c) => {
+    const q = c.req.query("q")?.trim() ?? "";
+    if (q.length < 3) return error(c, 400, "CONSULTA_CORTA", "Escriba al menos 3 letras para buscar");
+    try {
+      return c.json(await geocodificador.buscar(q));
+    } catch (e) {
+      console.error(e);
+      return error(c, 502, "MAPA_NO_DISPONIBLE", "No se pudo consultar el mapa; ubique el punto a mano");
+    }
   });
 
   for (const ruta of RUTAS_REENVIADAS) {
