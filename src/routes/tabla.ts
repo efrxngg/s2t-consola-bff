@@ -26,6 +26,8 @@ const EDITAR_OPERACION = ["param.operacion.editar"];
 const MANTENER_CLIENTE = ["solicitud.crear", "solicitud.editar"];
 // Origen y destino se eligen del catálogo al registrar la solicitud y al cotizar.
 const ELEGIR_LUGAR = ["param.rutas.ver", ...MANTENER_CLIENTE, "cotizacion.crear"];
+// Buscar en OpenStreetMap: quien elige origen y destino o edita rutas.
+const ELEGIR_EN_MAPA = [...MANTENER_CLIENTE, "cotizacion.crear", "param.rutas.editar"];
 
 /** Rutas que se reenvían sin cambios a la API. Las que arman vistas están en vistas.ts. */
 export const RUTAS_REENVIADAS: RutaBff[] = [
@@ -148,13 +150,8 @@ export const RUTAS_DE_VISTA: RutaBff[] = [
   ]),
   r("get", "/expedientes/:id", "Expediente con las acciones que el rol puede hacer", ["solicitud.ver"], true),
   r("get", "/expedientes/numero/:numero", "Buscar expediente por número", ["solicitud.ver"]),
-  r("get", "/geocodificacion", "Buscar un lugar en OpenStreetMap para ubicar una localidad", ["param.rutas.editar"]),
-  r("get", "/geocodificacion/punto", "Qué lugar hay en un punto del mapa (OpenStreetMap)", [
-    "solicitud.crear",
-    "solicitud.editar",
-    "cotizacion.crear",
-    "param.rutas.editar",
-  ]),
+  r("get", "/geocodificacion", "Buscar un lugar en OpenStreetMap (localidad o ciudad no catalogada)", ELEGIR_EN_MAPA),
+  r("get", "/geocodificacion/punto", "Qué lugar hay en un punto del mapa (OpenStreetMap)", ELEGIR_EN_MAPA),
 ];
 
 export const RUTAS_PUBLICAS = [

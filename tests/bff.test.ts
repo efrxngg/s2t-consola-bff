@@ -82,7 +82,24 @@ const geocodificador = new Geocodificador("http://mapa.test", async (r) => {
       address: { town: "Jipijapa", state: "Manabí", country: "Ecuador" },
     });
   }
-  return Response.json([{ display_name: "Manta, Manabí, Ecuador", lat: "-0.9677", lon: "-80.7089" }]);
+  return Response.json([
+    {
+      display_name: "Manta, Manabí, Ecuador",
+      name: "Manta",
+      category: "boundary",
+      lat: "-0.95",
+      lon: "-80.70",
+      address: { county: "Manta", state: "Manabí", country: "Ecuador" },
+    },
+    {
+      display_name: "Manta, Manabí, Ecuador",
+      name: "Manta",
+      category: "place",
+      lat: "-0.9677",
+      lon: "-80.7089",
+      address: { city: "Manta", state: "Manabí", country: "Ecuador" },
+    },
+  ]);
 });
 const bff = () =>
   crearApp(new TransporteApi("http://api.test", (r) => Promise.resolve(apiFalsa().fetch(r))), { geocodificador });
@@ -190,7 +207,17 @@ describe("Mapa · ubicar localidades", () => {
     consultasMapa = [];
     const r = await pedir("/geocodificacion?q=Manta%20Ecuador", 3, "GERENCIA");
     expect(r.status).toBe(200);
-    expect(await leer(r)).toEqual([{ nombre: "Manta, Manabí, Ecuador", latitud: -0.9677, longitud: -80.7089 }]);
+    // La ciudad va antes que el cantón del mismo nombre, que no se repite.
+    expect(await leer(r)).toEqual([
+      {
+        nombre: "Manta, Manabí, Ecuador",
+        ciudad: "Manta",
+        provincia: "Manabí",
+        pais: "Ecuador",
+        latitud: -0.9677,
+        longitud: -80.7089,
+      },
+    ]);
     const consulta = consultasMapa[0];
     expect(new URL(consulta?.url ?? "").searchParams.get("q")).toBe("Manta Ecuador");
     expect(consulta?.headers.get("User-Agent")).toContain("s2t-consola-bff");
@@ -204,8 +231,12 @@ describe("Mapa · ubicar localidades", () => {
     expect((await pedir("/geocodificacion/punto?lat=-1&lon=-80", 3, "OPERACIONES")).status).toBe(403);
   });
 
-  test("sin param.rutas.editar o con una consulta corta no se busca", async () => {
-    expect((await pedir("/geocodificacion?q=Manta", 2, "COMERCIAL")).status).toBe(403);
+  test("quien registra solicitudes también busca lugares que no están en el catálogo", async () => {
+    expect((await pedir("/geocodificacion?q=Guaranda", 2, "COMERCIAL")).status).toBe(200);
+  });
+
+  test("sin permiso para elegir lugares o con una consulta corta no se busca", async () => {
+    expect((await pedir("/geocodificacion?q=Manta", 3, "OPERACIONES")).status).toBe(403);
     expect((await pedir("/geocodificacion?q=Ma", 3, "GERENCIA")).status).toBe(400);
   });
 });

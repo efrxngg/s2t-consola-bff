@@ -96,8 +96,11 @@ export function crearApp(
     return c.json({ ...r.datos, acciones: accionesDelExpediente(r.datos, c.var.sesion) });
   });
 
-  // Ubicar una localidad por nombre al crearla o editarla (OpenStreetMap · Nominatim).
-  app.get("/geocodificacion", requiere("param.rutas.editar"), async (c) => {
+  // Quien elige origen y destino o edita rutas: buscar un lugar por nombre en OpenStreetMap
+  // (Nominatim), para ubicar una localidad o usar una ciudad que no está en el catálogo.
+  const BUSCAR_LUGAR = ["solicitud.crear", "solicitud.editar", "cotizacion.crear", "param.rutas.editar"];
+
+  app.get("/geocodificacion", requiere(...BUSCAR_LUGAR), async (c) => {
     const q = c.req.query("q")?.trim() ?? "";
     if (q.length < 3) return error(c, 400, "CONSULTA_CORTA", "Escriba al menos 3 letras para buscar");
     try {
@@ -110,23 +113,19 @@ export function crearApp(
 
   // Qué lugar hay donde se hizo clic en el mapa: para usarlo como ciudad no catalogada en la
   // solicitud o la cotización, o para agregarlo al catálogo desde una ruta.
-  app.get(
-    "/geocodificacion/punto",
-    requiere("solicitud.crear", "solicitud.editar", "cotizacion.crear", "param.rutas.editar"),
-    async (c) => {
-      const lat = Number(c.req.query("lat"));
-      const lon = Number(c.req.query("lon"));
-      if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
-        return error(c, 400, "PUNTO_INVALIDO", "El punto del mapa no es válido");
-      }
-      try {
-        return c.json(await geocodificador.enPunto(lat, lon));
-      } catch (e) {
-        console.error(e);
-        return error(c, 502, "MAPA_NO_DISPONIBLE", "No se pudo consultar el mapa; escriba el nombre de la ciudad");
-      }
-    },
-  );
+  app.get("/geocodificacion/punto", requiere(...BUSCAR_LUGAR), async (c) => {
+    const lat = Number(c.req.query("lat"));
+    const lon = Number(c.req.query("lon"));
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+      return error(c, 400, "PUNTO_INVALIDO", "El punto del mapa no es válido");
+    }
+    try {
+      return c.json(await geocodificador.enPunto(lat, lon));
+    } catch (e) {
+      console.error(e);
+      return error(c, 502, "MAPA_NO_DISPONIBLE", "No se pudo consultar el mapa; escriba el nombre de la ciudad");
+    }
+  });
 
   for (const ruta of RUTAS_REENVIADAS) {
     const middlewares: MiddlewareHandler<Env>[] = [requiere(...ruta.permisos)];
