@@ -2,6 +2,13 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/).
 
+## [0.13.0] - 2026-11-02
+
+### Añadido
+
+- `PUT /api/expedientes/:id/cotizacion/recorrido` (quien edita rutas) y `POST /api/expedientes/:id/cotizacion/recorrido/devolucion` (quien aprueba tarifas).
+- Acciones del expediente `proponerRecorrido`, `devolverRecorrido` y `aprobarRecorrido` (no para quien propuso el recorrido).
+
 ## [0.12.0] - 2026-11-02
 
 ### Cambiado
