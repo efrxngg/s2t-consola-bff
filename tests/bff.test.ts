@@ -265,6 +265,12 @@ describe("Localidades · origen y destino del catálogo", () => {
     expect((await pedir("/clientes/1/ultimas-condiciones", 3, "OPERACIONES")).status).toBe(403);
   });
 
+  test("las etiquetas en uso son de quien consulta rutas", async () => {
+    expect((await pedir("/localidades/etiquetas", 2, "COMERCIAL")).status).toBe(200);
+    expect(llamadasA("/localidades/etiquetas")).toHaveLength(1);
+    expect((await pedir("/localidades/etiquetas", 8, "CONSULTA")).status).toBe(403);
+  });
+
   test("la búsqueda paginada es de quien consulta rutas y pasa sus filtros a la API", async () => {
     expect((await pedir("/localidades/buscar?q=tulcan&pagina=2", 2, "COMERCIAL")).status).toBe(200);
     expect(llamadasA("/localidades/buscar")[0]?.ruta).toBe("/localidades/buscar?q=tulcan&pagina=2");

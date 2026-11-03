@@ -76,6 +76,7 @@ export const RUTAS_REENVIADAS: RutaBff[] = [
   // Localidades, rutas, tarifas e IVA
   r("get", "/localidades", "Localidades", ELEGIR_LUGAR),
   r("get", "/localidades/buscar", "Página del catálogo de localidades con filtros", ["param.rutas.ver"]),
+  r("get", "/localidades/etiquetas", "Etiquetas en uso de las localidades (hotel, gasolinera…)", ["param.rutas.ver"]),
   r("post", "/localidades", "Crear localidad", ["param.rutas.editar"]),
   r("put", "/localidades/:id", "Editar localidad", ["param.rutas.editar"]),
   r("post", "/localidades/:id/estado", "Activar o desactivar localidad", ["param.rutas.editar"]),
