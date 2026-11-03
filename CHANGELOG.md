@@ -2,6 +2,13 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/).
 
+## [0.12.0] - 2026-11-02
+
+### Cambiado
+
+- `GET /api/geocodificacion` (buscar un lugar por nombre en OpenStreetMap) ahora también es para quien registra solicitudes o cotiza, no solo para quien edita rutas.
+- Cada resultado trae ciudad, provincia y país; los poblados van antes que un cantón o una provincia del mismo nombre y no se repiten.
+
 ## [0.11.0] - 2026-11-02
 
 ### Añadido
