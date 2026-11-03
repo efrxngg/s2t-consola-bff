@@ -218,6 +218,14 @@ describe("Localidades · origen y destino del catálogo", () => {
     expect((await pedir("/clientes/1/rutas-recientes", 2, "COMERCIAL")).status).toBe(200);
   });
 
+  test("las alternativas de ruta son de quien cotiza; la preferida la marca quien edita rutas", async () => {
+    const q = "/rutas/alternativas?origenId=1&destinoId=2&tipoVehiculoId=1";
+    expect((await pedir(q, 2, "COMERCIAL")).status).toBe(200);
+    expect(llamadasA("/rutas/alternativas")[0]?.ruta).toBe(q);
+    expect((await pedir("/rutas/3/preferida", 2, "COMERCIAL", { method: "POST" })).status).toBe(403);
+    expect((await pedir("/rutas/3/preferida", 1, "GERENCIA", { method: "POST" })).status).toBe(200);
+  });
+
   test("las condiciones de la última cotización son de quien cotiza y pasan el expediente a excluir", async () => {
     expect((await pedir("/clientes/1/ultimas-condiciones?excluir=4", 2, "COMERCIAL")).status).toBe(200);
     expect(llamadasA("/clientes/1/ultimas-condiciones")[0]?.ruta).toBe("/clientes/1/ultimas-condiciones?excluir=4");

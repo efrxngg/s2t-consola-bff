@@ -64,6 +64,11 @@ export const RUTAS_REENVIADAS: RutaBff[] = [
   r("post", "/localidades/:id/estado", "Activar o desactivar localidad", ["param.rutas.editar"]),
   r("get", "/rutas", "Rutas autorizadas", ["param.rutas.ver", "cotizacion.crear"]),
   r("get", "/rutas/sugerida", "Ruta autorizada entre dos localidades", ELEGIR_LUGAR),
+  r("get", "/rutas/alternativas", "Rutas activas entre dos localidades con su tarifa", [
+    "param.rutas.ver",
+    "cotizacion.crear",
+  ]),
+  r("post", "/rutas/:id/preferida", "Marcar la ruta preferida entre su origen y destino", ["param.rutas.editar"]),
   r("post", "/rutas", "Crear ruta", ["param.rutas.editar"]),
   r("put", "/rutas/:id", "Editar ruta", ["param.rutas.editar"]),
   r("post", "/rutas/:id/estado", "Activar o desactivar ruta", ["param.rutas.editar"]),
