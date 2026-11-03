@@ -26,7 +26,14 @@ const PERMISOS: Record<string, string[]> = {
     "param.operacion.editar",
     "param.rutas.editar",
   ],
-  GERENCIA: ["tablero.ver_todo", "solicitud.ver", "param.rutas.editar", "seguridad.usuarios", "seguridad.roles"],
+  GERENCIA: [
+    "tablero.ver_todo",
+    "solicitud.ver",
+    "param.rutas.editar",
+    "param.tarifas.editar",
+    "seguridad.usuarios",
+    "seguridad.roles",
+  ],
 };
 
 type Llamada = { ruta: string; usuario: string | null; rol: string | null; tipo: string | null; cuerpo: string };
@@ -337,6 +344,17 @@ describe("R28 · auxiliar en la vista", () => {
     expect(accionesDelExpediente({ ...base, asignacion: sinAuxiliar }, sesion).aprobar).toBe(false);
     const conAuxiliar = { ...sinAuxiliar, auxiliarId: 9, resultadoAuxiliar: "CUMPLE" };
     expect(accionesDelExpediente({ ...base, asignacion: conAuxiliar }, sesion).aprobar).toBe(true);
+  });
+});
+
+describe("Condiciones comerciales", () => {
+  test("las consulta quien cotiza y solo Gerencia las cambia o autoriza crédito", async () => {
+    expect((await pedir("/condiciones-pago", 2, "COMERCIAL")).status).toBe(200);
+    expect((await pedir("/ofertas/vigencia", 2, "COMERCIAL")).status).toBe(200);
+    const cambiar = { method: "PUT", body: "{}" };
+    expect((await pedir("/ofertas/vigencia", 2, "COMERCIAL", cambiar)).status).toBe(403);
+    expect((await pedir("/clientes/1/condiciones-pago", 2, "COMERCIAL", cambiar)).status).toBe(403);
+    expect((await pedir("/clientes/1/condiciones-pago", 1, "GERENCIA", cambiar)).status).toBe(200);
   });
 });
 

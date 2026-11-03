@@ -42,6 +42,8 @@ export const RUTAS_REENVIADAS: RutaBff[] = [
   r("get", "/clientes/:id/documentos/:tipoDocumentoId/archivo", "Descargar archivo del documento", ["solicitud.ver"]),
   r("post", "/clientes/:id/registro", "Pasar el cliente a Registrado", MANTENER_CLIENTE),
   r("get", "/clientes/:id/rutas-recientes", "Últimas rutas que pidió el cliente", MANTENER_CLIENTE),
+  // El crédito del cliente lo autoriza quien aprueba tarifas (Gerencia), no quien vende.
+  r("put", "/clientes/:id/condiciones-pago", "Condiciones de pago autorizadas al cliente", ["param.tarifas.editar"]),
   r("get", "/clientes/:id/ultimas-condiciones", "Condiciones de la última cotización al cliente", ["cotizacion.crear"]),
   r("post", "/expedientes", "Registrar solicitud", ["solicitud.crear"]),
   r("put", "/expedientes/:id/solicitud", "Editar solicitud", ["solicitud.editar"], true),
@@ -90,6 +92,13 @@ export const RUTAS_REENVIADAS: RutaBff[] = [
   r("post", "/rutas", "Crear ruta", ["param.rutas.editar"]),
   r("put", "/rutas/:id", "Editar ruta", ["param.rutas.editar"]),
   r("post", "/rutas/:id/estado", "Activar o desactivar ruta", ["param.rutas.editar"]),
+  // Condiciones comerciales: las fija Gerencia; quien cotiza o mantiene rutas las consulta.
+  r("get", "/condiciones-pago", "Condiciones de pago", ["param.tarifas.ver", "cotizacion.crear", "param.rutas.ver"]),
+  r("post", "/condiciones-pago", "Crear condición de pago", ["param.tarifas.editar"]),
+  r("put", "/condiciones-pago/:id", "Editar condición de pago", ["param.tarifas.editar"]),
+  r("post", "/condiciones-pago/:id/estado", "Activar o desactivar condición de pago", ["param.tarifas.editar"]),
+  r("get", "/ofertas/vigencia", "Vigencia sugerida y máxima de las ofertas", ["param.tarifas.ver", "cotizacion.crear"]),
+  r("put", "/ofertas/vigencia", "Cambiar la vigencia de las ofertas", ["param.tarifas.editar"]),
   r("get", "/tarifas", "Tarifas por ruta y tipo", ["param.tarifas.ver"]),
   r("put", "/tarifas", "Cambiar tarifa", ["param.tarifas.editar"]),
   r("get", "/tarifas/:id/historial", "Historial de tarifa", ["param.tarifas.ver"]),
