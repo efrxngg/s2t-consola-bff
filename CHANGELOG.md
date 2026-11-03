@@ -2,6 +2,12 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/).
 
+## [0.15.0] - 2026-11-02
+
+### Añadido
+
+- Rutas de condiciones de pago, vigencia de ofertas y crédito por cliente: las consulta quien cotiza o mantiene rutas; las cambia quien aprueba tarifas (Gerencia).
+
 ## [0.14.0] - 2026-11-02
 
 ### Añadido
