@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: s2t-consola-bff
-  version: 0.9.0
+  version: 0.10.0
   description: "BFF de s2t-consola-web. Valida el usuario y el rol de X-User y X-Role, aplica los permisos de cada operación (x-permisos: basta uno) y reenvía a s2t-transporte-api. Los cuerpos y respuestas de las rutas reenviadas son los del contrato de la API."
 servers:
   - url: http://localhost:3001
@@ -341,6 +341,28 @@ paths:
         - $ref: "#/components/parameters/XUser"
         - $ref: "#/components/parameters/XRole"
       x-permisos: *a1
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/clientes/{id}/ultimas-condiciones:
+    get:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Condiciones de la última cotización al cliente
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/XUser"
+        - $ref: "#/components/parameters/XRole"
+      x-permisos:
+        - cotizacion.crear
       responses:
         "200":
           description: OK

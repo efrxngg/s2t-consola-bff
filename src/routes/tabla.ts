@@ -40,6 +40,7 @@ export const RUTAS_REENVIADAS: RutaBff[] = [
   r("get", "/clientes/:id/documentos/:tipoDocumentoId/archivo", "Descargar archivo del documento", ["solicitud.ver"]),
   r("post", "/clientes/:id/registro", "Pasar el cliente a Registrado", MANTENER_CLIENTE),
   r("get", "/clientes/:id/rutas-recientes", "Últimas rutas que pidió el cliente", MANTENER_CLIENTE),
+  r("get", "/clientes/:id/ultimas-condiciones", "Condiciones de la última cotización al cliente", ["cotizacion.crear"]),
   r("post", "/expedientes", "Registrar solicitud", ["solicitud.crear"]),
   r("put", "/expedientes/:id/solicitud", "Editar solicitud", ["solicitud.editar"], true),
   r("post", "/expedientes/:id/adjuntos", "Adjuntar respaldo PDF o .eml", ["solicitud.crear", "solicitud.editar"], true),

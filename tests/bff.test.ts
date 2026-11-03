@@ -218,6 +218,12 @@ describe("Localidades · origen y destino del catálogo", () => {
     expect((await pedir("/clientes/1/rutas-recientes", 2, "COMERCIAL")).status).toBe(200);
   });
 
+  test("las condiciones de la última cotización son de quien cotiza y pasan el expediente a excluir", async () => {
+    expect((await pedir("/clientes/1/ultimas-condiciones?excluir=4", 2, "COMERCIAL")).status).toBe(200);
+    expect(llamadasA("/clientes/1/ultimas-condiciones")[0]?.ruta).toBe("/clientes/1/ultimas-condiciones?excluir=4");
+    expect((await pedir("/clientes/1/ultimas-condiciones", 3, "OPERACIONES")).status).toBe(403);
+  });
+
   test("la búsqueda paginada es de quien consulta rutas y pasa sus filtros a la API", async () => {
     expect((await pedir("/localidades/buscar?q=tulcan&pagina=2", 2, "COMERCIAL")).status).toBe(200);
     expect(llamadasA("/localidades/buscar")[0]?.ruta).toBe("/localidades/buscar?q=tulcan&pagina=2");
