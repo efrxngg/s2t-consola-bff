@@ -51,6 +51,21 @@ export const RUTAS_REENVIADAS: RutaBff[] = [
   r("post", "/expedientes/:id/cotizacion/calculo", "Calcular cotización", ["cotizacion.crear"], true),
   r("put", "/expedientes/:id/cotizacion", "Guardar cotización", ["cotizacion.crear"], true),
   r("post", "/expedientes/:id/cotizacion/valor-manual", "Aprobar valor manual", ["param.tarifas.editar"], true),
+  // Ruta especial: Operaciones (quien mantiene rutas) propone el recorrido; Gerencia lo devuelve.
+  r(
+    "put",
+    "/expedientes/:id/cotizacion/recorrido",
+    "Proponer recorrido de ruta especial",
+    ["param.rutas.editar"],
+    true,
+  ),
+  r(
+    "post",
+    "/expedientes/:id/cotizacion/recorrido/devolucion",
+    "Devolver recorrido a Operaciones",
+    ["param.tarifas.editar"],
+    true,
+  ),
   r("post", "/expedientes/:id/cotizacion/envio", "Enviar cotización", ["cotizacion.enviar"], true),
   r("post", "/expedientes/:id/cotizacion/aceptacion", "Registrar aceptación", ["cotizacion.enviar"], true),
   // Verificación y aprobación

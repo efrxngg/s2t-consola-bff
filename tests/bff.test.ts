@@ -4,6 +4,7 @@ import { crearApp } from "../src/app";
 import { Geocodificador } from "../src/clients/geocodificador";
 import { TransporteApi } from "../src/clients/transporteApi";
 import { RUTAS_REENVIADAS } from "../src/routes/tabla";
+import { accionesDelExpediente } from "../src/routes/vistas";
 
 const PERMISOS: Record<string, string[]> = {
   COMERCIAL: [
@@ -23,6 +24,7 @@ const PERMISOS: Record<string, string[]> = {
     "transportista.verificar",
     "param.operacion.ver",
     "param.operacion.editar",
+    "param.rutas.editar",
   ],
   GERENCIA: ["tablero.ver_todo", "solicitud.ver", "param.rutas.editar", "seguridad.usuarios", "seguridad.roles"],
 };
@@ -228,7 +230,7 @@ describe("Mapa · ubicar localidades", () => {
     expect(r.status).toBe(200);
     expect(await leer(r)).toMatchObject({ ciudad: "Jipijapa", provincia: "Manabí", pais: "Ecuador", latitud: -1.35 });
     expect((await pedir("/geocodificacion/punto?lat=200&lon=0", 2, "COMERCIAL")).status).toBe(400);
-    expect((await pedir("/geocodificacion/punto?lat=-1&lon=-80", 3, "OPERACIONES")).status).toBe(403);
+    expect((await pedir("/geocodificacion/punto?lat=-1&lon=-80", 8, "CONSULTA")).status).toBe(403);
   });
 
   test("quien registra solicitudes también busca lugares que no están en el catálogo", async () => {
@@ -236,7 +238,7 @@ describe("Mapa · ubicar localidades", () => {
   });
 
   test("sin permiso para elegir lugares o con una consulta corta no se busca", async () => {
-    expect((await pedir("/geocodificacion?q=Manta", 3, "OPERACIONES")).status).toBe(403);
+    expect((await pedir("/geocodificacion?q=Manta", 8, "CONSULTA")).status).toBe(403);
     expect((await pedir("/geocodificacion?q=Ma", 3, "GERENCIA")).status).toBe(400);
   });
 });
@@ -329,6 +331,47 @@ describe("R28 · auxiliar en la vista", () => {
     expect(accionesDelExpediente({ ...base, asignacion: sinAuxiliar }, sesion).aprobar).toBe(false);
     const conAuxiliar = { ...sinAuxiliar, auxiliarId: 9, resultadoAuxiliar: "CUMPLE" };
     expect(accionesDelExpediente({ ...base, asignacion: conAuxiliar }, sesion).aprobar).toBe(true);
+  });
+});
+
+describe("Ruta especial: Operaciones propone y Gerencia aprueba", () => {
+  const sesion = (id: number, permisos: string[]) => ({
+    usuario: { id, nombre: "", cargo: "", correo: "" },
+    rol: { id: 1, codigo: "X", nombre: "" },
+    permisos,
+  });
+  const operaciones = sesion(3, ["param.rutas.editar"]);
+  const gerencia = sesion(1, ["param.rutas.editar", "param.tarifas.editar"]);
+  const especial = (extra: Record<string, unknown> = {}) => ({
+    estado: "SOLICITADO" as const,
+    creadoPor: { id: 2 },
+    asignacion: null,
+    cotizacion: { estado: "BORRADOR" as const, aprobacionManual: "PENDIENTE", ruta: { especial: true }, ...extra },
+  });
+
+  test("sin propuesta, Operaciones la propone y Gerencia aún no aprueba", () => {
+    expect(accionesDelExpediente(especial(), operaciones).proponerRecorrido).toBe(true);
+    expect(accionesDelExpediente(especial(), gerencia).aprobarRecorrido).toBe(false);
+  });
+
+  test("con propuesta de otro, Gerencia aprueba o devuelve; si la propuso ella, no aprueba", () => {
+    const propuesta = { recorridoPropuesto: {}, recorridoPropuestoPor: { id: 3 } };
+    const a = accionesDelExpediente(especial(propuesta), gerencia);
+    expect(a.aprobarRecorrido && a.devolverRecorrido).toBe(true);
+    const propia = accionesDelExpediente(especial({ ...propuesta, recorridoPropuestoPor: { id: 1 } }), gerencia);
+    expect(propia.aprobarRecorrido).toBe(false);
+    const devuelta = accionesDelExpediente(especial({ ...propuesta, recorridoDevueltoNota: "Falta" }), gerencia);
+    expect(devuelta.aprobarRecorrido || devuelta.devolverRecorrido).toBe(false);
+  });
+
+  test("el recorrido lo propone quien edita rutas y lo devuelve quien aprueba tarifas", async () => {
+    const proponer = { method: "PUT", body: "{}" };
+    expect((await pedir("/expedientes/1/cotizacion/recorrido", 2, "COMERCIAL", proponer)).status).toBe(403);
+    expect((await pedir("/expedientes/1/cotizacion/recorrido", 3, "OPERACIONES", proponer)).status).toBe(200);
+    const devolver = { method: "POST", body: "{}" };
+    expect((await pedir("/expedientes/1/cotizacion/recorrido/devolucion", 3, "OPERACIONES", devolver)).status).toBe(
+      403,
+    );
   });
 });
 

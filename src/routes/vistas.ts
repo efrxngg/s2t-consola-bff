@@ -3,7 +3,14 @@ import type { Sesion } from "../clients/transporteApi";
 type ExpedienteApi = {
   estado: "SOLICITADO" | "COTIZADO" | "APROBADO" | "RECHAZADO";
   creadoPor: { id: number } | null;
-  cotizacion: { estado: "BORRADOR" | "ENVIADA" | "ACEPTADA"; aprobacionManual: string | null } | null;
+  cotizacion: {
+    estado: "BORRADOR" | "ENVIADA" | "ACEPTADA";
+    aprobacionManual: string | null;
+    ruta?: { especial?: boolean };
+    recorridoPropuesto?: unknown;
+    recorridoDevueltoNota?: string | null;
+    recorridoPropuestoPor?: { id: number } | null;
+  } | null;
   asignacion: {
     resultadoUnidad: string;
     resultadoChofer: string;
@@ -26,6 +33,13 @@ export function accionesDelExpediente(exp: ExpedienteApi, sesion: Sesion) {
   // R28: el auxiliar elegido debe estar Apto, y si la regla lo exige debe haber uno.
   const auxiliarOk = a?.auxiliarId ? a.resultadoAuxiliar === "CUMPLE" : !a?.detalle?.requisitos?.requiereAuxiliar;
   const verificado = a?.resultadoUnidad === "CUMPLE" && a.resultadoChofer === "CUMPLE" && auxiliarOk;
+  // Ruta especial que espera a Gerencia: Operaciones propone el recorrido y Gerencia lo aprueba.
+  const especialPendiente =
+    exp.estado === "SOLICITADO" &&
+    cot?.estado === "BORRADOR" &&
+    !!cot.ruta?.especial &&
+    cot.aprobacionManual === "PENDIENTE";
+  const propuesto = especialPendiente && !!cot?.recorridoPropuesto && !cot?.recorridoDevueltoNota;
 
   return {
     editarSolicitud: p("solicitud.editar") && exp.estado === "SOLICITADO",
@@ -33,6 +47,10 @@ export function accionesDelExpediente(exp: ExpedienteApi, sesion: Sesion) {
     cotizar: p("cotizacion.crear") && exp.estado === "SOLICITADO" && (!cot || cot.estado === "BORRADOR"),
     ajustarValor: p("cotizacion.ajustar"),
     decidirValorManual: p("param.tarifas.editar") && cot?.aprobacionManual === "PENDIENTE",
+    proponerRecorrido: p("param.rutas.editar") && especialPendiente,
+    devolverRecorrido: p("param.tarifas.editar") && propuesto,
+    /** La ruta especial se aprueba solo con un recorrido propuesto por otra persona. */
+    aprobarRecorrido: p("param.tarifas.editar") && propuesto && cot?.recorridoPropuestoPor?.id !== sesion.usuario.id,
     enviarCotizacion: p("cotizacion.enviar") && cot?.estado === "BORRADOR",
     registrarAceptacion: p("cotizacion.enviar") && cot?.estado === "ENVIADA" && exp.estado === "COTIZADO",
     verVerificacion: p("transportista.ver") && cot != null,
