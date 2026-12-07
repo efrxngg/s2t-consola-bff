@@ -2,6 +2,19 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/).
 
+## [0.16.0] - 2026-12-06
+
+### Añadido
+
+- `/api/oauth/token` y `/api/oauth/revoke` se reenvían a la API sin autenticación previa.
+- Ruta `PUT /api/accesos/usuarios/:id/clave` para restablecer contraseñas (permiso `seguridad.usuarios`).
+
+### Cambiado
+
+- La sesión se valida con el token de acceso (`Authorization: Bearer`): el BFF consulta `GET /accesos/contexto` para obtener usuario, rol y permisos y reenvía el token a la API. Responde 401 `SIN_TOKEN` si falta.
+- Se eliminan `X-User` / `X-Role` y las rutas `/api/ingreso`.
+- CORS admite la cabecera `Authorization`; se copian `Cache-Control` y `Pragma` de las respuestas de la API.
+
 ## [0.15.0] - 2026-11-02
 
 ### Añadido
