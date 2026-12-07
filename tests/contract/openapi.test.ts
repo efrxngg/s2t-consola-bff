@@ -11,10 +11,10 @@ test("contract/openapi.yaml está al día con la tabla de rutas (bun run contrac
 
 test("cada operación protegida declara sus permisos y el esquema de error compila", () => {
   const contrato = parse(archivo);
-  type Op = { parameters: { $ref?: string }[]; "x-permisos"?: string[] };
+  type Op = { security?: { bearerAuth?: unknown[] }[]; "x-permisos"?: string[] };
   for (const [ruta, metodos] of Object.entries<Record<string, Op>>(contrato.paths)) {
     for (const op of Object.values(metodos)) {
-      const protegida = op.parameters.some((p) => p.$ref === "#/components/parameters/XUser");
+      const protegida = op.security?.[0]?.bearerAuth !== undefined;
       expect(protegida, ruta).toBe(Array.isArray(op["x-permisos"]));
     }
   }

@@ -6,7 +6,7 @@ export type Sesion = {
 
 export type Fetch = (input: Request) => Promise<Response>;
 
-/** Cliente HTTP hacia s2t-transporte-api. Pasa siempre el usuario y el rol en X-User y X-Role. */
+/** Cliente HTTP hacia s2t-transporte-api. Reenvía el token de acceso (Authorization: Bearer) de quien llama. */
 export class TransporteApi {
   constructor(
     private readonly baseUrl: string,
@@ -17,17 +17,14 @@ export class TransporteApi {
     return `${this.baseUrl.replace(/\/$/, "")}${ruta}${query}`;
   }
 
-  private cabeceras(usuario: { id: number; rol: string } | null, extra?: Record<string, string>) {
+  private cabeceras(token: string | null, extra?: Record<string, string>) {
     const h = new Headers(extra);
-    if (usuario) {
-      h.set("X-User", String(usuario.id));
-      h.set("X-Role", usuario.rol);
-    }
+    if (token) h.set("Authorization", `Bearer ${token}`);
     return h;
   }
 
   /** Reenvía la petición del navegador tal cual (JSON, multipart o descarga). */
-  async reenviar(original: Request, ruta: string, usuario: { id: number; rol: string } | null, query = "") {
+  async reenviar(original: Request, ruta: string, token: string | null, query = "") {
     const extra: Record<string, string> = {};
     const tipo = original.headers.get("content-type");
     if (tipo) extra["content-type"] = tipo;
@@ -35,17 +32,17 @@ export class TransporteApi {
     return this.fetcher(
       new Request(this.url(ruta, query), {
         method: original.method,
-        headers: this.cabeceras(usuario, extra),
+        headers: this.cabeceras(token, extra),
         body: conCuerpo ? await original.arrayBuffer() : undefined,
       }),
     );
   }
 
-  async json<T>(metodo: string, ruta: string, usuario: { id: number; rol: string } | null, cuerpo?: unknown) {
+  async json<T>(metodo: string, ruta: string, token: string | null, cuerpo?: unknown) {
     const res = await this.fetcher(
       new Request(this.url(ruta), {
         method: metodo,
-        headers: this.cabeceras(usuario, cuerpo === undefined ? undefined : { "content-type": "application/json" }),
+        headers: this.cabeceras(token, cuerpo === undefined ? undefined : { "content-type": "application/json" }),
         body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
       }),
     );
@@ -53,7 +50,8 @@ export class TransporteApi {
     return { status: res.status, datos };
   }
 
-  sesion(usuarioId: number, rol: string) {
-    return this.json<Sesion>("GET", "/accesos/contexto", { id: usuarioId, rol });
+  /** Quién es el dueño del token y qué permisos tiene su rol; la API valida el token. */
+  sesion(token: string) {
+    return this.json<Sesion>("GET", "/accesos/contexto", token);
   }
 }

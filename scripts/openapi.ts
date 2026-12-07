@@ -13,14 +13,13 @@ export function construirOpenApi() {
       required: true,
       schema: { type: "string" },
     }));
-    if (permisos) parametros.push({ $ref: "#/components/parameters/XUser" }, { $ref: "#/components/parameters/XRole" });
     paths[r] = {
       ...paths[r],
       [metodo]: {
         tags: [tag],
         summary: resumen,
         parameters: parametros,
-        ...(permisos ? { "x-permisos": permisos } : {}),
+        ...(permisos ? { security: [{ bearerAuth: [] }], "x-permisos": permisos } : {}),
         responses: {
           "200": { description: "OK" },
           ...(permisos
@@ -40,14 +39,13 @@ export function construirOpenApi() {
       title: "s2t-consola-bff",
       version: paquete.version,
       description:
-        "BFF de s2t-consola-web. Valida el usuario y el rol de X-User y X-Role, aplica los permisos de cada operación (x-permisos: basta uno) y reenvía a s2t-transporte-api. Los cuerpos y respuestas de las rutas reenviadas son los del contrato de la API.",
+        "BFF de s2t-consola-web. Valida el token de acceso (Authorization: Bearer, OAuth 2.0), aplica los permisos de cada operación (x-permisos: basta uno) y reenvía a s2t-transporte-api. Los cuerpos y respuestas de las rutas reenviadas son los del contrato de la API.",
     },
     servers: [{ url: "http://localhost:3001" }],
     paths,
     components: {
-      parameters: {
-        XUser: { name: "X-User", in: "header", required: true, schema: { type: "string", pattern: "^\\d+$" } },
-        XRole: { name: "X-Role", in: "header", required: true, schema: { type: "string" } },
+      securitySchemes: {
+        bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT" },
       },
       responses: {
         Error: {

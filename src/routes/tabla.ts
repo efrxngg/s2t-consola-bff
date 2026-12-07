@@ -149,6 +149,7 @@ export const RUTAS_REENVIADAS: RutaBff[] = [
   r("put", "/accesos/usuarios/:id", "Editar usuario", ["seguridad.usuarios"]),
   r("post", "/accesos/usuarios/:id/estado", "Activar o desactivar usuario", ["seguridad.usuarios"]),
   r("put", "/accesos/usuarios/:id/roles", "Asignar roles", ["seguridad.usuarios"]),
+  r("put", "/accesos/usuarios/:id/clave", "Restablecer la contraseña de un usuario", ["seguridad.usuarios"]),
   r("get", "/accesos/roles", "Roles", ["seguridad.usuarios", "seguridad.roles"]),
   r("post", "/accesos/roles", "Crear rol", ["seguridad.roles"]),
   r("put", "/accesos/roles/:id", "Editar rol", ["seguridad.roles"]),
@@ -168,7 +169,6 @@ export const RUTAS_REENVIADAS: RutaBff[] = [
 /** Rutas con lógica propia del BFF (vistas armadas). Se listan para el contrato. */
 export const RUTAS_DE_VISTA: RutaBff[] = [
   r("get", "/sesion", "Usuario, rol y permisos de quien entró", []),
-  r("post", "/ingreso", "Registrar el ingreso con el usuario y rol elegidos", []),
   r("get", "/tablero", "Tablero; un rol sin tablero.ver_todo ve solo lo suyo", [
     "tablero.ver_propio",
     "tablero.ver_todo",
@@ -182,8 +182,9 @@ export const RUTAS_DE_VISTA: RutaBff[] = [
 export const RUTAS_PUBLICAS = [
   { metodo: "get" as const, ruta: "/salud", resumen: "Estado del BFF" },
   {
-    metodo: "get" as const,
-    ruta: "/ingreso/usuarios",
-    resumen: "Usuarios activos con sus roles para el selector de ingreso",
+    metodo: "post" as const,
+    ruta: "/oauth/token",
+    resumen: "Iniciar sesión (correo y contraseña) o renovar el acceso (OAuth 2.0); lo resuelve la API",
   },
+  { metodo: "post" as const, ruta: "/oauth/revoke", resumen: "Cerrar la sesión (OAuth 2.0); lo resuelve la API" },
 ];

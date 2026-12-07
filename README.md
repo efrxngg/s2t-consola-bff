@@ -2,14 +2,14 @@
 
 BFF delgado de `s2t-consola-web`. No guarda datos ni tiene capa de dominio:
 
-1. Lee el usuario y el rol que la consola manda en `X-User` y `X-Role`.
-2. Confirma con `s2t-transporte-api` que el usuario está activo y tiene ese rol, y obtiene los permisos del rol.
+1. Lee el token de acceso (`Authorization: Bearer`, OAuth 2.0) que la consola manda.
+2. Confirma con `s2t-transporte-api`, que valida el token, quién es el usuario, que está activo y con qué rol entró, y obtiene los permisos de ese rol.
 3. Valida el permiso de cada pantalla y acción (R17) y el alcance: un rol sin `tablero.ver_todo` solo ve y toca los expedientes que creó.
-4. Reenvía la llamada a la API con las mismas cabeceras y arma las vistas que lo necesitan (`/api/tablero`, `/api/expedientes/:id` con sus `acciones`).
+4. Reenvía la llamada a la API con el mismo token y arma las vistas que lo necesitan (`/api/tablero`, `/api/expedientes/:id` con sus `acciones`).
 
 El PRD está en [docs/prd-mvp.md](docs/prd-mvp.md).
 
-> **Seguridad simulada.** El MVP no tiene contraseñas, JWT ni sesiones: quien elige un usuario y un rol en la consola actúa como esa persona. Sirve para validar el flujo y los permisos; no es apto para producción.
+> **Autenticación.** El servidor de autorización de OAuth 2.0 es `s2t-transporte-api` (ver su README). El BFF deja pasar sin token solo `POST /api/oauth/token` (iniciar sesión o renovar), `POST /api/oauth/revoke` (cerrar sesión) y `GET /api/salud`.
 
 ## Arrancar
 
@@ -32,7 +32,7 @@ src/
   app.ts                 rutas públicas, sesión, vistas y reenvío
   routes/tabla.ts        cada ruta con su permiso: fuente del control de acceso y del contrato
   routes/vistas.ts       acciones permitidas sobre un expediente
-  middlewares/sesion.ts  X-User / X-Role → sesión y permisos
+  middlewares/sesion.ts  token Bearer → sesión y permisos
   clients/transporteApi.ts
 ```
 

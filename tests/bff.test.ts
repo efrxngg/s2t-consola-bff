@@ -36,8 +36,11 @@ const PERMISOS: Record<string, string[]> = {
   ],
 };
 
-type Llamada = { ruta: string; usuario: string | null; rol: string | null; tipo: string | null; cuerpo: string };
+type Llamada = { ruta: string; autorizacion: string | null; tipo: string | null; cuerpo: string };
 let llamadas: Llamada[];
+
+/** Token de acceso de mentira: «t-<usuario>-<rol>». La API de verdad lo firma y lo valida. */
+const tokenDe = (usuario: number, rol: string) => `t-${usuario}-${rol}`;
 
 /** API falsa: responde el contexto de sesión y registra lo que recibe. */
 function apiFalsa() {
@@ -45,16 +48,16 @@ function apiFalsa() {
   api.use(async (c, next) => {
     llamadas.push({
       ruta: c.req.path + new URL(c.req.url).search,
-      usuario: c.req.header("X-User") ?? null,
-      rol: c.req.header("X-Role") ?? null,
+      autorizacion: c.req.header("Authorization") ?? null,
       tipo: c.req.header("content-type") ?? null,
       cuerpo: c.req.method === "GET" ? "" : await c.req.raw.clone().text(),
     });
     await next();
   });
   api.get("/accesos/contexto", (c) => {
-    const usuario = Number(c.req.header("X-User"));
-    const rol = c.req.header("X-Role") ?? "";
+    const [, id, rol = ""] = /^Bearer t-(\d+)-(\w+)$/.exec(c.req.header("Authorization") ?? "") ?? [];
+    const usuario = Number(id);
+    if (!id) return c.json({ error: { codigo: "TOKEN_INVALIDO", mensaje: "El token de acceso no es válido" } }, 401);
     if (usuario === 9)
       return c.json({ error: { codigo: "USUARIO_INACTIVO", mensaje: "El usuario está desactivado" } }, 403);
     return c.json({
@@ -63,7 +66,12 @@ function apiFalsa() {
       permisos: PERMISOS[rol] ?? [],
     });
   });
-  api.get("/accesos/ingreso/usuarios", (c) => c.json([{ id: 2, nombre: "Andrea" }]));
+  api.post("/oauth/token", async (c) =>
+    c.json({ access_token: tokenDe(2, "COMERCIAL"), token_type: "Bearer", echo: await c.req.text() }, 200, {
+      "Cache-Control": "no-store",
+    }),
+  );
+  api.post("/oauth/revoke", (c) => c.body(null, 200));
   api.get("/tablero", (c) => c.json({ conteos: {}, expedientes: [] }));
   api.get("/expedientes/:id/adjuntos/:a", (c) =>
     c.body("%PDF", 200, { "Content-Type": "application/pdf", "Content-Disposition": "attachment; filename=a.pdf" }),
@@ -114,8 +122,7 @@ const bff = () =>
   crearApp(new TransporteApi("http://api.test", (r) => Promise.resolve(apiFalsa().fetch(r))), { geocodificador });
 const pedir = (ruta: string, usuario?: number, rol?: string, init: RequestInit = {}) => {
   const headers = new Headers(init.headers);
-  if (usuario) headers.set("X-User", String(usuario));
-  if (rol) headers.set("X-Role", rol);
+  if (usuario && rol) headers.set("Authorization", `Bearer ${tokenDe(usuario, rol)}`);
   return bff().request(`/api${ruta}`, { ...init, headers });
 };
 // biome-ignore lint/suspicious/noExplicitAny: las pruebas leen respuestas JSON arbitrarias
@@ -126,13 +133,42 @@ beforeEach(() => {
   llamadas = [];
 });
 
-describe("Seguridad simulada con X-User y X-Role", () => {
-  test("sin cabeceras no entra", async () => {
-    expect((await pedir("/tablero")).status).toBe(401);
+describe("Sesión con el token de acceso (OAuth 2.0)", () => {
+  test("sin token no entra y no se llama a la API", async () => {
+    const r = await pedir("/tablero");
+    expect(r.status).toBe(401);
+    expect((await leer(r)).error.codigo).toBe("SIN_TOKEN");
+    expect(llamadas).toHaveLength(0);
   });
 
-  test("el selector de ingreso es público", async () => {
-    expect((await pedir("/ingreso/usuarios")).status).toBe(200);
+  test("un token que la API no acepta da 401 con su código, para que la consola lo renueve", async () => {
+    const r = await bff().request("/api/tablero", { headers: { Authorization: "Bearer vencido" } });
+    expect(r.status).toBe(401);
+    expect((await leer(r)).error.codigo).toBe("TOKEN_INVALIDO");
+  });
+
+  test("las cabeceras X-User y X-Role ya no identifican a nadie", async () => {
+    const r = await bff().request("/api/tablero", { headers: { "X-User": "1", "X-Role": "GERENCIA" } });
+    expect(r.status).toBe(401);
+  });
+
+  test("el inicio de sesión es público: la petición llega a la API tal cual y sin token", async () => {
+    const cuerpo = JSON.stringify({ grant_type: "password", username: "a@b.test", password: "x" });
+    const r = await bff().request("/api/oauth/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: cuerpo,
+    });
+    expect(r.status).toBe(200);
+    expect(r.headers.get("cache-control")).toBe("no-store");
+    expect((await leer(r)).echo).toBe(cuerpo);
+    expect(llamadasA("/oauth/token")[0]).toMatchObject({ autorizacion: null, tipo: "application/json" });
+    expect((await bff().request("/api/oauth/revoke", { method: "POST", body: "{}" })).status).toBe(200);
+  });
+
+  test("el selector de ingreso de la seguridad simulada ya no existe", async () => {
+    expect((await pedir("/ingreso/usuarios")).status).toBe(401);
+    expect((await pedir("/ingreso", 2, "COMERCIAL", { method: "POST" })).status).toBe(404);
   });
 
   test("un usuario desactivado o sin ese rol queda fuera", async () => {
@@ -146,9 +182,12 @@ describe("Seguridad simulada con X-User y X-Role", () => {
     expect((await leer(r)).permisos).toContain("solicitud.crear");
   });
 
-  test("las cabeceras viajan a la API con el usuario confirmado", async () => {
+  test("el token viaja a la API en cada llamada", async () => {
     await pedir("/rutas?activas=true", 2, "COMERCIAL");
-    expect(llamadasA("/rutas")[0]).toMatchObject({ usuario: "2", rol: "COMERCIAL", ruta: "/rutas?activas=true" });
+    expect(llamadasA("/rutas")[0]).toMatchObject({
+      autorizacion: `Bearer ${tokenDe(2, "COMERCIAL")}`,
+      ruta: "/rutas?activas=true",
+    });
   });
 });
 
@@ -186,6 +225,13 @@ describe("R30 y R31 · clientes, archivos y fotos", () => {
 });
 
 describe("Permisos administrables", () => {
+  test("restablecer la contraseña de un usuario exige seguridad.usuarios", async () => {
+    const poner = { method: "PUT", body: JSON.stringify({ clave: "NuevaClave2026" }) };
+    expect((await pedir("/accesos/usuarios/3/clave", 2, "COMERCIAL", poner)).status).toBe(403);
+    expect((await pedir("/accesos/usuarios/3/clave", 1, "GERENCIA", poner)).status).toBe(200);
+    expect(llamadasA("/accesos/usuarios/3/clave")).toHaveLength(1);
+  });
+
   test("solo quien administra roles agrega, edita o desactiva permisos", async () => {
     const crear = { method: "POST", body: "{}" };
     expect((await pedir("/accesos/permisos", 2, "COMERCIAL", crear)).status).toBe(403);

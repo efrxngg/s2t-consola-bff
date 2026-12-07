@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: s2t-consola-bff
   version: 0.15.0
-  description: "BFF de s2t-consola-web. Valida el usuario y el rol de X-User y X-Role, aplica los permisos de cada operación (x-permisos: basta uno) y reenvía a s2t-transporte-api. Los cuerpos y respuestas de las rutas reenviadas son los del contrato de la API."
+  description: "BFF de s2t-consola-web. Valida el token de acceso (Authorization: Bearer, OAuth 2.0), aplica los permisos de cada operación (x-permisos: basta uno) y reenvía a s2t-transporte-api. Los cuerpos y respuestas de las rutas reenviadas son los del contrato de la API."
 servers:
   - url: http://localhost:3001
 paths:
@@ -15,11 +15,20 @@ paths:
       responses:
         "200":
           description: OK
-  /api/ingreso/usuarios:
-    get:
+  /api/oauth/token:
+    post:
       tags:
         - Público
-      summary: Usuarios activos con sus roles para el selector de ingreso
+      summary: Iniciar sesión (correo y contraseña) o renovar el acceso (OAuth 2.0); lo resuelve la API
+      parameters: []
+      responses:
+        "200":
+          description: OK
+  /api/oauth/revoke:
+    post:
+      tags:
+        - Público
+      summary: Cerrar la sesión (OAuth 2.0); lo resuelve la API
       parameters: []
       responses:
         "200":
@@ -29,25 +38,9 @@ paths:
       tags:
         - Vistas
       summary: Usuario, rol y permisos de quien entró
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
-      x-permisos: []
-      responses:
-        "200":
-          description: OK
-        "401":
-          $ref: "#/components/responses/Error"
-        "403":
-          $ref: "#/components/responses/Error"
-  /api/ingreso:
-    post:
-      tags:
-        - Vistas
-      summary: Registrar el ingreso con el usuario y rol elegidos
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos: []
       responses:
         "200":
@@ -61,9 +54,9 @@ paths:
       tags:
         - Vistas
       summary: Tablero; un rol sin tablero.ver_todo ve solo lo suyo
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos:
         - tablero.ver_propio
         - tablero.ver_todo
@@ -85,8 +78,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - solicitud.ver
       responses:
@@ -107,8 +100,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - solicitud.ver
       responses:
@@ -123,9 +116,9 @@ paths:
       tags:
         - Vistas
       summary: Buscar un lugar en OpenStreetMap (localidad o ciudad no catalogada)
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos: &a1
         - solicitud.crear
         - solicitud.editar
@@ -143,9 +136,9 @@ paths:
       tags:
         - Vistas
       summary: Qué lugar hay en un punto del mapa (OpenStreetMap)
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos: *a1
       responses:
         "200":
@@ -159,9 +152,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Buscar clientes
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos:
         - solicitud.ver
         - solicitud.crear
@@ -176,9 +169,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Registrar cliente como prospecto
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos:
         - solicitud.crear
       responses:
@@ -199,8 +192,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - solicitud.ver
       responses:
@@ -220,8 +213,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos: &a2
         - solicitud.crear
         - solicitud.editar
@@ -243,8 +236,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos: *a2
       responses:
         "200":
@@ -269,8 +262,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos: *a2
       responses:
         "200":
@@ -294,8 +287,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - solicitud.ver
       responses:
@@ -316,8 +309,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos: *a2
       responses:
         "200":
@@ -337,8 +330,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos: *a2
       responses:
         "200":
@@ -358,8 +351,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - param.tarifas.editar
       responses:
@@ -380,8 +373,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - cotizacion.crear
       responses:
@@ -396,9 +389,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Registrar solicitud
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos:
         - solicitud.crear
       responses:
@@ -419,8 +412,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - solicitud.editar
       responses:
@@ -441,8 +434,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - solicitud.crear
         - solicitud.editar
@@ -469,8 +462,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - solicitud.ver
       responses:
@@ -491,8 +484,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - cotizacion.crear
       responses:
@@ -513,8 +506,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - cotizacion.crear
       responses:
@@ -535,8 +528,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - param.tarifas.editar
       responses:
@@ -557,8 +550,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - param.rutas.editar
       responses:
@@ -579,8 +572,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - param.tarifas.editar
       responses:
@@ -601,8 +594,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - cotizacion.enviar
       responses:
@@ -623,8 +616,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - cotizacion.enviar
       responses:
@@ -645,8 +638,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - transportista.ver
       responses:
@@ -667,8 +660,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - transportista.verificar
       responses:
@@ -689,8 +682,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - solicitud.aprobar
       responses:
@@ -711,8 +704,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - solicitud.aprobar
       responses:
@@ -727,9 +720,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Localidades
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos: &a3
         - param.rutas.ver
         - solicitud.crear
@@ -746,9 +739,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Crear localidad
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos:
         - param.rutas.editar
       responses:
@@ -763,9 +756,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Página del catálogo de localidades con filtros
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos:
         - param.rutas.ver
       responses:
@@ -780,9 +773,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Etiquetas en uso de las localidades (hotel, gasolinera…)
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos:
         - param.rutas.ver
       responses:
@@ -803,8 +796,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - param.rutas.editar
       responses:
@@ -825,8 +818,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - param.rutas.editar
       responses:
@@ -841,9 +834,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Rutas autorizadas
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos:
         - param.rutas.ver
         - cotizacion.crear
@@ -858,9 +851,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Crear ruta
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos:
         - param.rutas.editar
       responses:
@@ -875,9 +868,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Ruta autorizada entre dos localidades
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos: *a3
       responses:
         "200":
@@ -891,9 +884,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Rutas activas entre dos localidades con su tarifa
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos:
         - param.rutas.ver
         - cotizacion.crear
@@ -915,8 +908,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - param.rutas.editar
       responses:
@@ -937,8 +930,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - param.rutas.editar
       responses:
@@ -959,8 +952,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - param.rutas.editar
       responses:
@@ -975,9 +968,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Condiciones de pago
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos:
         - param.tarifas.ver
         - cotizacion.crear
@@ -993,9 +986,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Crear condición de pago
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos:
         - param.tarifas.editar
       responses:
@@ -1016,8 +1009,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - param.tarifas.editar
       responses:
@@ -1038,8 +1031,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - param.tarifas.editar
       responses:
@@ -1054,9 +1047,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Vigencia sugerida y máxima de las ofertas
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos:
         - param.tarifas.ver
         - cotizacion.crear
@@ -1071,9 +1064,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Cambiar la vigencia de las ofertas
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos:
         - param.tarifas.editar
       responses:
@@ -1088,9 +1081,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Tarifas por ruta y tipo
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos:
         - param.tarifas.ver
       responses:
@@ -1104,9 +1097,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Cambiar tarifa
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos:
         - param.tarifas.editar
       responses:
@@ -1127,8 +1120,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - param.tarifas.ver
       responses:
@@ -1143,9 +1136,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: IVA por servicio
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos:
         - param.tarifas.ver
       responses:
@@ -1166,8 +1159,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - param.tarifas.editar
       responses:
@@ -1182,9 +1175,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Clases de carga
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos: []
       responses:
         "200":
@@ -1197,9 +1190,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Crear clase de carga
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos: &a4
         - param.operacion.editar
       responses:
@@ -1220,8 +1213,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos: *a4
       responses:
         "200":
@@ -1241,8 +1234,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos: *a4
       responses:
         "200":
@@ -1256,9 +1249,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Categorías de licencia
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos: []
       responses:
         "200":
@@ -1272,9 +1265,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Tipos de vehículo
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos:
         - param.operacion.ver
         - cotizacion.crear
@@ -1289,9 +1282,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Crear tipo de vehículo
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos: *a4
       responses:
         "200":
@@ -1311,8 +1304,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos: *a4
       responses:
         "200":
@@ -1326,9 +1319,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Transportistas
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos: &a5
         - param.operacion.ver
       responses:
@@ -1342,9 +1335,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Crear transportista
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos: *a4
       responses:
         "200":
@@ -1364,8 +1357,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos: *a4
       responses:
         "200":
@@ -1385,8 +1378,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos: *a4
       responses:
         "200":
@@ -1406,8 +1399,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos: *a5
       responses:
         "200":
@@ -1421,9 +1414,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Unidades
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos: *a5
       responses:
         "200":
@@ -1436,9 +1429,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Crear unidad
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos: *a4
       responses:
         "200":
@@ -1458,8 +1451,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos: *a4
       responses:
         "200":
@@ -1479,8 +1472,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos: *a5
       responses:
         "200":
@@ -1494,9 +1487,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Choferes
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos: *a5
       responses:
         "200":
@@ -1509,9 +1502,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Crear chofer
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos: *a4
       responses:
         "200":
@@ -1531,8 +1524,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos: *a4
       responses:
         "200":
@@ -1552,8 +1545,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos: *a5
       responses:
         "200":
@@ -1567,9 +1560,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Tipos de documento
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos: *a5
       responses:
         "200":
@@ -1582,9 +1575,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Crear tipo de documento
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos: *a4
       responses:
         "200":
@@ -1604,8 +1597,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos: *a4
       responses:
         "200":
@@ -1619,9 +1612,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Registrar documento
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos: *a4
       responses:
         "200":
@@ -1641,8 +1634,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos: *a4
       responses:
         "200":
@@ -1661,8 +1654,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos: *a5
       responses:
         "200":
@@ -1682,8 +1675,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos: *a5
       responses:
         "200":
@@ -1702,8 +1695,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos: *a4
       responses:
         "200":
@@ -1728,8 +1721,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos: *a5
       responses:
         "200":
@@ -1743,9 +1736,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Documentos por vencer
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos: *a5
       responses:
         "200":
@@ -1759,9 +1752,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Reglas de calificación
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos: *a5
       responses:
         "200":
@@ -1774,9 +1767,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Crear regla
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos: *a4
       responses:
         "200":
@@ -1796,8 +1789,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos: *a4
       responses:
         "200":
@@ -1817,8 +1810,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos: *a4
       responses:
         "200":
@@ -1838,8 +1831,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos: *a4
       responses:
         "200":
@@ -1859,8 +1852,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos: *a4
       responses:
         "200":
@@ -1880,8 +1873,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos: *a4
       responses:
         "200":
@@ -1901,8 +1894,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos: *a4
       responses:
         "200":
@@ -1922,8 +1915,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos: *a4
       responses:
         "200":
@@ -1937,9 +1930,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Usuarios
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos:
         - seguridad.usuarios
         - seguridad.roles
@@ -1954,9 +1947,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Crear usuario
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos:
         - seguridad.usuarios
       responses:
@@ -1977,8 +1970,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - seguridad.usuarios
       responses:
@@ -1999,8 +1992,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - seguridad.usuarios
       responses:
@@ -2021,8 +2014,30 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
+      x-permisos:
+        - seguridad.usuarios
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/accesos/usuarios/{id}/clave:
+    put:
+      tags:
+        - Reenvío a s2t-transporte-api
+      summary: Restablecer la contraseña de un usuario
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        - bearerAuth: []
       x-permisos:
         - seguridad.usuarios
       responses:
@@ -2037,9 +2052,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Roles
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos:
         - seguridad.usuarios
         - seguridad.roles
@@ -2054,9 +2069,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Crear rol
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos:
         - seguridad.roles
       responses:
@@ -2077,8 +2092,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - seguridad.roles
       responses:
@@ -2093,9 +2108,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Catálogo de permisos
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos:
         - seguridad.usuarios
         - seguridad.roles
@@ -2110,9 +2125,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Agregar permiso
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos:
         - seguridad.roles
       responses:
@@ -2133,8 +2148,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - seguridad.roles
       responses:
@@ -2155,8 +2170,8 @@ paths:
           required: true
           schema:
             type: string
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      security:
+        - bearerAuth: []
       x-permisos:
         - seguridad.roles
       responses:
@@ -2171,9 +2186,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Auditoría de parámetros y expedientes
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos:
         - seguridad.roles
       responses:
@@ -2188,9 +2203,9 @@ paths:
       tags:
         - Reenvío a s2t-transporte-api
       summary: Auditoría de la parametrización
-      parameters:
-        - $ref: "#/components/parameters/XUser"
-        - $ref: "#/components/parameters/XRole"
+      parameters: []
+      security:
+        - bearerAuth: []
       x-permisos:
         - param.rutas.ver
         - param.tarifas.ver
@@ -2203,20 +2218,11 @@ paths:
         "403":
           $ref: "#/components/responses/Error"
 components:
-  parameters:
-    XUser:
-      name: X-User
-      in: header
-      required: true
-      schema:
-        type: string
-        pattern: ^\d+$
-    XRole:
-      name: X-Role
-      in: header
-      required: true
-      schema:
-        type: string
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   responses:
     Error:
       description: Error
